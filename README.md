@@ -13,7 +13,7 @@
 **Donate link:** [PayPal](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=7431290)  
 **Tags:** admin, branding, customization, custom login, logo  
 **Requires at least:** 6.7  
-**Tested up to:** 7.1.0  
+**Tested up to:** 7.2.0  
 **Requires PHP**: 8.4  
 **Stable tag:** 6.0.0  
 **License:** GPLv2 or later  
@@ -79,10 +79,10 @@ free to said user*).
 Activate the plugin and customize your WordPress login screen. It's as easy as modifying a few settings, there is no
 need to understand CSS at all. Custom Login even has a HTML, CSS &amp; jQuery textarea for more advanced customizations.
 
-1. **Read more about [Custom Login 5.0](https://frosty.media/2025/custom-login-5-0-released/)**
-2. Read more about [Custom Login 4.2 & 4.3](https://frosty.media/2025/custom-login-4-3-released/)
-3. Read more about [Custom Login 4.0](https://frosty.media/2022/custom-login-4-0-x-released/)
-4. Read more about [Custom Login 3.1](https://frosty.media/2015/custom-login-v3-1-released/)
+1. **Read more about [Custom Login 6.0](https://frosty.media/2026/custom-login-6-0-x-released/)**
+2. Read more about [Custom Login 5.0](https://frosty.media/2025/custom-login-5-0-released/)
+3. Read more about [Custom Login 4.2 & 4.3](https://frosty.media/2025/custom-login-4-3-released/)
+4. Read more about [Custom Login 4.0](https://frosty.media/2022/custom-login-4-0-x-released/)
 
 **For those looking to show off your login screen, check out the [Flickr group](https://flickr.com/groups/custom-login/)!
 Share you designs with the community!**
@@ -175,6 +175,7 @@ Custom Login showcase on the [Flickr group](https://flickr.com/groups/custom-log
 
 ### Version 6.0.0 (2026/11/27)
 
+* Tested up to WordPress 7.2
 * **Breaking:** the dependency injection container is now [PHP-DI](https://php-di.org) instead of Pimple.
   `$plugin->getContainer()` is a PSR-11 `DI\Container`, so Pimple array access (`$container['id']`) and
   `$container->register()` no longer work; register entries with `$plugin->addServiceProvider()`.
