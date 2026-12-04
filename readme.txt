@@ -13,9 +13,7 @@ Custom Login allows you to easily customize your admin login page, works great f
 
 == Description ==
 
-NOTE: in Custom Login 4.4, PHP 8.1 or greater was required, but in version 5.x, PHP requirements were
-dropped back to 7.4 or greater. Enjoy the update. Version 6.x runs PHP >= 8.4 if installed from GitHub or
-composer (suggested route).
+NOTE: in Custom Login 4.4, PHP 8.1 or greater was required, but in version 5.x, PHP requirements were dropped back to 7.4 or greater. Enjoy the update. Version 6.x runs PHP >= 8.4 if installed from GitHub or composer (suggested route).
 
 Custom Login 3.0 was 200% faster than version 2.0, and version 4.x, 5.x, and 6.x are now even better!
 
@@ -35,13 +33,11 @@ https://www.youtube.com/watch?v=hZkc-t36xYQ
 
 = Extensions =
 
-There are currently seven premium extensions available, with more coming (suggestions welcome - and *will be offered for free to said user*).
+There are currently five premium extensions available, with more coming (suggestions welcome - and *will be offered for free to said user*).
 
 **Extensions available now**
 
 * [Stealth Login](https://frosty.media/plugins/custom-login-stealth-login/?utm_source=wordpressorg&utm_medium=custom-login&utm_campaign=readme.txt "Custom Login Stealth Login") - obscure your login URL.
-* [Page Template](https://frosty.media/plugins/custom-login-page-template/?utm_source=wordpressorg&utm_medium=custom-login&utm_campaign=readme.txt "Custom Login Page Template") - add a login form to any WordPress page.
-* [Login Redirects](https://frosty.media/plugins/custom-login-redirects/?utm_source=wordpressorg&utm_medium=custom-login&utm_campaign=readme.txt "Custom Login Redirects") - Manage login redirects.
 * [No Password](https://frosty.media/plugins/custom-login-no-password-login/?utm_source=wordpressorg&utm_medium=custom-login&utm_campaign=readme.txt "Custom Login No Password logins") - allow users to login without a password.
 * [Style Pack #1](https://frosty.media/plugins/custom-login-style-pack-1?utm_source=wordpressorg&utm_medium=custom-login&utm_campaign=readme.txt "Custom Login Style Pack #1") - four pre-designed login styles.
 * [Style Pack #2](https://frosty.media/plugins/custom-login-style-pack-2?utm_source=wordpressorg&utm_medium=custom-login&utm_campaign=readme.txt "Custom Login Style Pack #2") - four pre-designed fun login styles.
@@ -60,10 +56,10 @@ There are currently seven premium extensions available, with more coming (sugges
 
 Activate the plugin and customize your WordPress login screen. It's as easy as modifying a few settings, there is no need to understand CSS at all. Custom Login even has a HTML, CSS &amp; jQuery textarea for more advanced customizations.
 
-1. **Read more about [Custom Login 5.0](https://frosty.media/2025/custom-login-5-0-released/)**
-2. Read more about [Custom Login 4.1](https://frosty.media/2023/custom-login-4-1-x-released/)
-3. Read more about [Custom Login 4.0](https://frosty.media/2022/custom-login-4-0-x-released/)
-4. Read more about [Custom Login 3.1](https://frosty.media/2015/custom-login-v3-1-released/)
+1. **Read more about [Custom Login 5.0](https://frosty.media/2026/custom-login-6-0-x-released/)**
+2. Read more about [Custom Login 5.0](https://frosty.media/2025/custom-login-5-0-released/)
+3. Read more about [Custom Login 4.1](https://frosty.media/2023/custom-login-4-1-x-released/)
+4. Read more about [Custom Login 4.0](https://frosty.media/2022/custom-login-4-0-x-released/)
 
 **For those looking to show off your login screen, check out the [Flickr group](https://flickr.com/groups/custom-login/)! Share you designs with the community!**
 
@@ -86,6 +82,9 @@ Follow the steps below to install the plugin.
 5. Activate the settings by checking "Enable" in the "General Settings" tab.
 
 == Frequently Asked Questions ==
+
+= Composer Installation =
+Custom Login is fully w.org agnostic, and can be installed via composer (requires PHP >= 8.4) `composer require thefrosty/custom-login:^6.0`
 
 = What are extensions? =
 They are additional plugins that add/extend functionality to the Custom Login plugin. You can find all Custom Login extensions on [Frosty.Media](https://frosty.media).
@@ -117,6 +116,7 @@ Custom Login showcase on the [Flickr group](https://flickr.com/groups/custom-log
 
 = Version 6.0.0 (2026/11/27) =
 
+* Tested up to WordPress 7.2
 * **Breaking:** the dependency injection container is now [PHP-DI](https://php-di.org) instead of Pimple.
   `$plugin->getContainer()` is a PSR-11 `DI\Container`, so Pimple array access (`$container['id']`) and
   `$container->register()` no longer work; register entries with `$plugin->addServiceProvider()`.
