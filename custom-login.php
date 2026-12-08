@@ -36,6 +36,7 @@ use TheFrosty\CustomLogin\WpAdmin\SettingsUpgrades;
 use TheFrosty\CustomLogin\WpAdmin\Tracking;
 use TheFrosty\CustomLogin\WpLogin\Login;
 use TheFrosty\WpUtilities\Plugin\PluginFactory;
+use TheFrosty\WpUtilities\Utils\Composer;
 use TheFrosty\WpUtilities\WpAdmin\DisablePluginAutoUpdates;
 use TheFrosty\WpUtilities\WpAdmin\DisablePluginUpdateCheck;
 
@@ -81,7 +82,7 @@ if (file_exists(__DIR__ . '/vendor/autoload.php') && !$isLoaded) {
 $plugin = PluginFactory::create('custom-login', __FILE__);
 $plugin->addServiceProvider(new ServiceProvider());
 $container = $plugin->getContainer();
-$isComposerInstall = CustomLogin::isComposerInstall($plugin->getDirectory());
+$isComposerInstall = Composer::isComposerInstall($plugin);
 $plugin
     ->add(new Cron())
     // Composer installs are updated with Composer, so don't offer (or auto-install) the WordPress.org (PHP 7.4) build.

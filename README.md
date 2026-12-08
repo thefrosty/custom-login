@@ -171,6 +171,7 @@ Custom Login showcase on the [Flickr group](https://flickr.com/groups/custom-log
 
 ### Unreleased
 
+* Use WP Utilities 4.4's `Utils\Composer::isComposerInstall()` to detect Composer installs. `CustomLogin::isComposerInstall()` and `CustomLogin::BUNDLED_AUTOLOADER` are deprecated and delegate to it.
 * Remove the retired Page Template and Login Redirects add-ons from the Extensions page and readme.
 
 ### Version 6.0.0 (2026/11/27)
