@@ -5,7 +5,7 @@ Tags: admin, branding, customization, custom login, logo
 Requires at least: 6.7
 Tested up to: 7.2.0
 Requires PHP: 7.4
-Stable tag: 6.0.0
+Stable tag: 6.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,14 @@ Custom Login showcase on the [Flickr group](https://flickr.com/groups/custom-log
 4. Custom Login Extensions Installer (an active license key is required).
 
 == Changelog ==
+
+= Version 6.0.1 (2026/12/08) =
+
+* Use WP Utilities 4.4's `Utils\Composer::isComposerInstall()` to detect Composer installs. `CustomLogin::isComposerInstall()` and `CustomLogin::BUNDLED_AUTOLOADER` are deprecated and delegate to it.
+* Remove the retired Page Template and Login Redirects add-ons from the Extensions page and readme.
+* Fix the PHP 7.4 build with symfony/http-foundation 8.2 (Rector now downgrades its property hooks).
+* Development: CI and dev scripts now come from WP Utilities Dev.
+* **Full Changelog**: https://github.com/thefrosty/custom-login/compare/6.0.0...6.0.1
 
 = Version 6.0.0 (2026/11/27) =
 
