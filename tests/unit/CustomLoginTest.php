@@ -11,6 +11,7 @@ use TheFrosty\CustomLogin\Settings\Api\Factory;
 use TheFrosty\CustomLogin\Settings\OptionKey;
 use TheFrosty\CustomLogin\Settings\OptionValue;
 use TheFrosty\CustomLogin\WpAdmin\Extensions;
+use TheFrosty\WpUtilities\Utils\Composer;
 
 /**
  * Class CustomLoginTest
@@ -19,6 +20,7 @@ use TheFrosty\CustomLogin\WpAdmin\Extensions;
 #[CoversClass(CustomLogin::class)]
 #[UsesClass(Factory::class)]
 #[UsesClass(Extensions::class)]
+#[UsesClass(Composer::class)]
 class CustomLoginTest extends TestCase
 {
 
@@ -67,7 +69,8 @@ class CustomLoginTest extends TestCase
     }
 
     /**
-     * Test isComposerInstall(): release zips bundle `vendor/autoload.php`, Composer installs don't.
+     * Test the deprecated isComposerInstall(), which now delegates to wp-utilities' Composer::isComposerInstall():
+     * release zips bundle `vendor/autoload.php`, Composer installs don't.
      */
     public function testIsComposerInstall(): void
     {

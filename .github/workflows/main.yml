@@ -29,7 +29,7 @@ jobs:
 
       - name: Setup
         id: ci-setup
-        uses: thefrosty/ci-setup@main
+        uses: thefrosty/wp-utilities-dev/actions/ci-setup@main
         with:
           extensions: 'curl'
           extensions-cache-key: run-phpcs-${{ matrix.php-version }}
@@ -80,7 +80,7 @@ jobs:
 
       - name: Setup
         id: ci-setup
-        uses: thefrosty/ci-setup@main
+        uses: thefrosty/wp-utilities-dev/actions/ci-setup@main
         with:
           extensions: 'curl, mysql, mysqli, zip'
           extensions-cache-key: run-phpunit-${{ matrix.wp-version }}-${{ matrix.php-version }}
@@ -122,7 +122,7 @@ jobs:
 
       - name: Setup
         id: ci-setup
-        uses: thefrosty/ci-setup@main
+        uses: thefrosty/wp-utilities-dev/actions/ci-setup@main
         with:
           extensions: 'curl'
           extensions-cache-key: run-eslint-php84
