@@ -93,6 +93,15 @@ jobs:
         env:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.wporg-dry-run }}
 
+      - name: Install Subversion
+        # Not on ubuntu-latest (24.04). The deploy action installs it the same way, but the check below runs first.
+        run: |
+          if ! command -v svn > /dev/null; then
+            sudo apt-get update -y
+            sudo apt-get install -y subversion
+          fi
+          svn --version --quiet
+
       - name: Check no file is ignored by SVN
         # The deploy action adds files with `svn add --force`, which skips anything matching svn:ignore (or the
         # client's global-ignores) without an error, so such a file would be missing from WordPress.org
