@@ -17,10 +17,12 @@ use Symplify\RuleDocGenerator\ValueObject\RuleDefinition;
 use function in_array;
 
 /**
- * Downgrade PHP 8.2 constants in traits (e.g. wp-utilities 4's `Api\Hash::KEY_CONSTANT`) by inlining
- * **private** trait constants where the trait uses them (`self::NAME` / `static::NAME`) and removing them.
- * Public and protected trait constants can be read through the using classes, so they are left untouched
- * (and still fail the PHP 7.4 lint instead of silently breaking those reads).
+ * Downgrade PHP 8.2 constants in traits by removing them from the trait:
+ * - **private** constants (e.g. wp-utilities 4's `Api\Hash::KEY_CONSTANT`) are inlined where the trait uses them
+ *   (`self::NAME` / `static::NAME`);
+ * - public and protected constants (e.g. wp-utilities 4.5's `Api\WpRemote::REST_HEADER_TOTAL`) are only removed:
+ *   CopyTraitConstantsRector has already copied them into every class that uses the trait, so `Class::NAME` and the
+ *   trait's own `self::NAME` (which resolves to the using class) keep working.
  */
 final class DowngradeTraitConstantRector extends AbstractRector
 {
@@ -48,23 +50,30 @@ final class DowngradeTraitConstantRector extends AbstractRector
             return null;
         }
 
-        /** @var array<string, Expr> $values */
+        /** @var array<string, Expr> $values Private constants, to inline. */
         $values = [];
+        $removed = false;
         foreach ($node->stmts as $key => $statement) {
-            if (!$statement instanceof ClassConst || !$statement->isPrivate()) {
+            if (!$statement instanceof ClassConst) {
                 continue;
             }
-            foreach ($statement->consts as $const) {
-                $values[$const->name->toString()] = $const->value;
+            if ($statement->isPrivate()) {
+                foreach ($statement->consts as $const) {
+                    $values[$const->name->toString()] = $const->value;
+                }
             }
             unset($node->stmts[$key]);
+            $removed = true;
         }
 
-        if ($values === []) {
+        if (!$removed) {
             return null;
         }
 
         $node->stmts = array_values($node->stmts);
+        if ($values === []) {
+            return $node;
+        }
         $this->traverseNodesWithCallable($node->stmts, static function (Node $fetch) use ($values): ?Expr {
             if (
                 !$fetch instanceof ClassConstFetch ||
@@ -85,7 +94,7 @@ final class DowngradeTraitConstantRector extends AbstractRector
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition(
-            'Inline private trait constants and remove them',
+            'Inline private trait constants, and remove all trait constants',
             [
                 new CodeSample(
                     'trait Hash { private const KEY = "x"; public function key() { return self::KEY; } }',
