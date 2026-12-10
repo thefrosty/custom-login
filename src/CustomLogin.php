@@ -36,7 +36,7 @@ class CustomLogin extends AbstractHookProvider
      */
     public const string BUNDLED_AUTOLOADER = Composer::BUNDLED_AUTOLOADER;
     public const string OPTION = 'custom_login';
-    public const string VERSION = '6.1.0';
+    public const string VERSION = '6.1.1';
 
     /**
      * Get the API URL.
