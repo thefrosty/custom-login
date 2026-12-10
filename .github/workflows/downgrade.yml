@@ -1,5 +1,9 @@
 name: "Downgrade to PHP 7.4"
 
+# On a published release: build the PHP 7.4 package, attach it to the release and deploy it to WordPress.org.
+# WordPress.org gets the PHP 7.4 build (Composer/GitHub installs use the PHP 8.4 code), which is why the
+# deploy lives here and not in deploy.yml.
+
 on:
   release:
     types: [ published ]
@@ -33,3 +37,59 @@ jobs:
           files: plugin-build/custom-login-php74.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  wporg:
+    name: Deploy to WordPress.org
+    needs: build
+    # Releases only (not workflow_dispatch), and never pre-releases.
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    environment: WordPress.org
+    permissions:
+      contents: read
+    env:
+      BUILD_DIR: plugin-build/custom-login
+      SLUG: custom-login
+      SVN_URL: https://plugins.svn.wordpress.org/custom-login
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7 # For .wordpress-org/ (plugin page assets).
+
+      - name: Download artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: custom-login-php74
+          path: plugin-build/
+
+      - name: Unzip the PHP 7.4 package
+        run: |
+          unzip -q plugin-build/custom-login-php74.zip -d "$BUILD_DIR"
+          test -f "$BUILD_DIR/custom-login.php" || { echo "::error::$BUILD_DIR has no custom-login.php"; exit 1; }
+          grep -q '^ \* Requires PHP: 7\.4' "$BUILD_DIR/custom-login.php" \
+            || { echo "::error::$BUILD_DIR is not the PHP 7.4 build"; exit 1; }
+
+      - name: Check no file is ignored by SVN
+        # The deploy action adds files with `svn add --force`, which skips anything matching svn:ignore (or the
+        # client's global-ignores) without an error, so such a file would be missing from WordPress.org
+        # (10up/action-wordpress-plugin-deploy#100). Stage the build in a trunk checkout and fail if any file is ignored.
+        run: |
+          check="$RUNNER_TEMP/svn-trunk"
+          svn checkout --quiet --non-interactive "$SVN_URL/trunk" "$check"
+          echo "::group::svn:ignore on trunk"
+          svn propget --recursive svn:ignore "$check" || true
+          echo "::endgroup::"
+          rsync -rc --delete --exclude=.svn "$BUILD_DIR/" "$check/"
+          svn add --force --quiet "$check"
+          ignored=$(svn status --no-ignore "$check" | grep '^I' || true)
+          if [ -n "$ignored" ]; then
+            echo "$ignored"
+            echo "::error::These files are ignored by SVN and would not be deployed"
+            exit 1
+          fi
+          echo "No files in the build are ignored by SVN."
+
+      - name: WordPress Plugin Deploy
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
