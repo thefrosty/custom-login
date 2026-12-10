@@ -32,6 +32,12 @@ jobs:
         run: |
           composer install --no-interaction
 
+      - name: Run Rector (copy trait constants into classes)
+        # Before the main run, which removes constants from traits (see rector.php).
+        run: vendor/bin/rector --debug --ansi
+        env:
+          CUSTOM_LOGIN_RECTOR_PHASE: copy-trait-constants
+
       - name: Run Rector
         run: vendor/bin/rector --debug --ansi
 
