@@ -35,6 +35,9 @@
     "php-stubs/wordpress-stubs": "^7.1",
     "rector/rector": "^2.0"
   },
+  "replace": {
+    "yahnis-elsts/plugin-update-checker": "*"
+  },
   "autoload": {
     "files": [
       "functions.php"
