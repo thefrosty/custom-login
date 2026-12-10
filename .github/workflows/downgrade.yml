@@ -52,7 +52,7 @@ jobs:
     if: |
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'release' && !github.event.release.prerelease)
-    # Not ubuntu-latest: some ubuntu-26.04 images (20261207) have no Ubuntu apt sources, so
+    # Not ubuntu-latest: some ubuntu-26.04 runners come up without the Ubuntu archive in their apt sources, so
     # `apt-get install subversion` fails with "Unable to locate package subversion".
     runs-on: ubuntu-24.04
     environment: WordPress.org
