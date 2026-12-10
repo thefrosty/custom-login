@@ -49,7 +49,7 @@
     "thefrosty/wp-utilities-dev": "dev-main",
     "wp-coding-standards/wpcs": "^3.1",
     "wp-phpunit/wp-phpunit": "^7.0",
-    "yoast/phpunit-polyfills": "^3.0 || ^4.0"
+    "yoast/phpunit-polyfills": "^4.0"
   },
   "autoload": {
     "files": [
