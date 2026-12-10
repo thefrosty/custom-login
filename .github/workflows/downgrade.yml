@@ -1,9 +1,20 @@
 name: "Downgrade to PHP 7.4"
 
+# On a published release: build the PHP 7.4 package, attach it to the release and deploy it to WordPress.org.
+# WordPress.org gets the PHP 7.4 build (Composer/GitHub installs use the PHP 8.4 code), which is why the
+# deploy lives here and not in deploy.yml.
+# Run it by hand (Actions → "Downgrade to PHP 7.4" → Run workflow) to try the deploy as a dry run: everything up to
+# the Subversion commit runs, nothing is committed (10up/action-wordpress-plugin-deploy's `dry-run`).
+
 on:
   release:
     types: [ published ]
   workflow_dispatch:
+    inputs:
+      wporg-dry-run:
+        description: 'WordPress.org deploy: dry run (no Subversion commit)'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -33,3 +44,91 @@ jobs:
           files: plugin-build/custom-login-php74.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  wporg:
+    name: Deploy to WordPress.org
+    needs: build
+    # Published releases (never pre-releases), or a manual run (a dry run unless wporg-dry-run is unchecked).
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'release' && !github.event.release.prerelease)
+    # Not ubuntu-latest: some ubuntu-26.04 runners come up without the Ubuntu archive in their apt sources, so
+    # `apt-get install subversion` fails with "Unable to locate package subversion".
+    runs-on: ubuntu-24.04
+    environment: WordPress.org
+    permissions:
+      contents: read
+    env:
+      BUILD_DIR: plugin-build/custom-login
+      SLUG: custom-login
+      SVN_URL: https://plugins.svn.wordpress.org/custom-login
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7 # For .wordpress-org/ (plugin page assets).
+
+      - name: Download artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: custom-login-php74
+          path: plugin-build/
+
+      - name: Unzip the PHP 7.4 package
+        run: |
+          unzip -q plugin-build/custom-login-php74.zip -d "$BUILD_DIR"
+          test -f "$BUILD_DIR/custom-login.php" || { echo "::error::$BUILD_DIR has no custom-login.php"; exit 1; }
+          grep -q '^ \* Requires PHP: 7\.4' "$BUILD_DIR/custom-login.php" \
+            || { echo "::error::$BUILD_DIR is not the PHP 7.4 build"; exit 1; }
+
+      - name: Set the version
+        # From the build's plugin header, so a manual run (on a branch, not a tag) deploys a real version. On a
+        # release the tag must match it.
+        run: |
+          version=$(sed -n 's/^ \* Version: *//p' "$BUILD_DIR/custom-login.php" | head -1)
+          test -n "$version" || { echo "::error::No Version header in $BUILD_DIR/custom-login.php"; exit 1; }
+          if [ "$GITHUB_EVENT_NAME" = release ]; then
+            tag="${GITHUB_REF#refs/tags/}"
+            test "${tag#v}" = "$version" \
+              || { echo "::error::The release tag ($tag) doesn't match the plugin's Version ($version)"; exit 1; }
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "Deploying version $version (dry run: $DRY_RUN)."
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.wporg-dry-run }}
+
+      - name: Install Subversion
+        # Not preinstalled on the runner. The deploy action installs it the same way, but the check below runs first.
+        run: |
+          if ! command -v svn > /dev/null; then
+            sudo apt-get update -y
+            sudo apt-get install -y subversion
+          fi
+          svn --version --quiet
+
+      - name: Check no file is ignored by SVN
+        # The deploy action adds files with `svn add --force`, which skips anything matching svn:ignore (or the
+        # client's global-ignores) without an error, so such a file would be missing from WordPress.org
+        # (10up/action-wordpress-plugin-deploy#100). Stage the build in a trunk checkout and fail if any file is ignored.
+        run: |
+          check="$RUNNER_TEMP/svn-trunk"
+          svn checkout --quiet --non-interactive "$SVN_URL/trunk" "$check"
+          echo "::group::svn:ignore on trunk"
+          svn propget --recursive svn:ignore "$check" || true
+          echo "::endgroup::"
+          rsync -rc --delete --exclude=.svn "$BUILD_DIR/" "$check/"
+          svn add --force --quiet "$check"
+          ignored=$(svn status --no-ignore "$check" | grep '^I' || true)
+          if [ -n "$ignored" ]; then
+            echo "$ignored"
+            echo "::error::These files are ignored by SVN and would not be deployed"
+            exit 1
+          fi
+          echo "No files in the build are ignored by SVN."
+
+      - name: WordPress Plugin Deploy
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        with:
+          # Skips the Subversion commit (and doesn't need the SVN secrets).
+          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.wporg-dry-run }}
+        env:
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
