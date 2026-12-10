@@ -15,8 +15,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-// phpcs:ignore
-$login_h1 = version_compare($GLOBALS['wp_version'], '6.7', '>=') ? '.login .wp-login-logo' : '.login h1';
+// WordPress 6.7+ (the minimum) wraps the login logo in `.wp-login-logo` (it was `.login h1`).
+$login_h1 = '.login .wp-login-logo';
 $version ??= CustomLogin::VERSION;
 $close_rule = "}\n";
 
