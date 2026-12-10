@@ -3,11 +3,18 @@ name: "Downgrade to PHP 7.4"
 # On a published release: build the PHP 7.4 package, attach it to the release and deploy it to WordPress.org.
 # WordPress.org gets the PHP 7.4 build (Composer/GitHub installs use the PHP 8.4 code), which is why the
 # deploy lives here and not in deploy.yml.
+# Run it by hand (Actions → "Downgrade to PHP 7.4" → Run workflow) to try the deploy as a dry run: everything up to
+# the Subversion commit runs, nothing is committed (10up/action-wordpress-plugin-deploy's `dry-run`).
 
 on:
   release:
     types: [ published ]
   workflow_dispatch:
+    inputs:
+      wporg-dry-run:
+        description: 'WordPress.org deploy: dry run (no Subversion commit)'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -41,8 +48,10 @@ jobs:
   wporg:
     name: Deploy to WordPress.org
     needs: build
-    # Releases only (not workflow_dispatch), and never pre-releases.
-    if: github.event_name == 'release' && !github.event.release.prerelease
+    # Published releases (never pre-releases), or a manual run (a dry run unless wporg-dry-run is unchecked).
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'release' && !github.event.release.prerelease)
     runs-on: ubuntu-latest
     environment: WordPress.org
     permissions:
@@ -68,6 +77,22 @@ jobs:
           grep -q '^ \* Requires PHP: 7\.4' "$BUILD_DIR/custom-login.php" \
             || { echo "::error::$BUILD_DIR is not the PHP 7.4 build"; exit 1; }
 
+      - name: Set the version
+        # From the build's plugin header, so a manual run (on a branch, not a tag) deploys a real version. On a
+        # release the tag must match it.
+        run: |
+          version=$(sed -n 's/^ \* Version: *//p' "$BUILD_DIR/custom-login.php" | head -1)
+          test -n "$version" || { echo "::error::No Version header in $BUILD_DIR/custom-login.php"; exit 1; }
+          if [ "$GITHUB_EVENT_NAME" = release ]; then
+            tag="${GITHUB_REF#refs/tags/}"
+            test "${tag#v}" = "$version" \
+              || { echo "::error::The release tag ($tag) doesn't match the plugin's Version ($version)"; exit 1; }
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "Deploying version $version (dry run: $DRY_RUN)."
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.wporg-dry-run }}
+
       - name: Check no file is ignored by SVN
         # The deploy action adds files with `svn add --force`, which skips anything matching svn:ignore (or the
         # client's global-ignores) without an error, so such a file would be missing from WordPress.org
@@ -90,6 +115,9 @@ jobs:
 
       - name: WordPress Plugin Deploy
         uses: 10up/action-wordpress-plugin-deploy@stable
+        with:
+          # Skips the Subversion commit (and doesn't need the SVN secrets).
+          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.wporg-dry-run }}
         env:
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
