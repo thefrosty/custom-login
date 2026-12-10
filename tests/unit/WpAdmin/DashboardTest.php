@@ -41,6 +41,10 @@ class DashboardTest extends TestCase
     public function tearDown(): void
     {
         delete_option(Factory::getSection(Factory::SECTION_GENERAL));
+        // renderWidget() caches the extension it fetched; the next test must fetch again.
+        global $wpdb;
+        $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_%'");
+        wp_cache_flush();
         parent::tearDown();
     }
 
