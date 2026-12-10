@@ -32,8 +32,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 6.4 is the "Requires at least" the release build declares.
-        wp-version: [ '6.4', 'latest' ]
+        # 6.7 is the "Requires at least" the release build declares.
+        wp-version: [ '6.7', 'latest' ]
     services:
       mysql:
         image: mysql:8.0
@@ -102,7 +102,7 @@ jobs:
       - name: Check plugin header
         run: |
           grep -q '\* Requires PHP: 7.4' "$PACKAGE_DIR/custom-login.php"
-          grep -q '\* Requires at least: 6.4' "$PACKAGE_DIR/custom-login.php"
+          grep -q '\* Requires at least: 6.7' "$PACKAGE_DIR/custom-login.php"
 
       - name: Lint all PHP files with PHP 7.4
         run: |
