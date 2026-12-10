@@ -15,7 +15,7 @@
 **Requires at least:** 6.7  
 **Tested up to:** 7.2.0  
 **Requires PHP**: 8.4  
-**Stable tag:** 6.0.1  
+**Stable tag:** 6.1.0  
 **License:** GPLv2 or later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -168,6 +168,15 @@ Custom Login showcase on the [Flickr group](https://flickr.com/groups/custom-log
 ](https://ps.w.org/custom-login/assets/screenshot-4.png)
 
 ## Changelog
+
+### Version 6.1.0 (2026/12/10)
+
+* Requires WordPress 6.7 everywhere: the WordPress.org (PHP 7.4) build no longer lowers it to 6.4.
+* The dashboard widget shows a random Custom Login extension (cached for a day), and its feeds request only the fields they use.
+* Require WP Utilities ^4.5.
+* Fix the PHP 7.4 build with WP Utilities 4.5 (Rector now downgrades public trait constants).
+* Development: releases deploy the PHP 7.4 build to WordPress.org again, with a dry-run option.
+* **Full Changelog**: https://github.com/thefrosty/custom-login/compare/6.0.1...6.1.0
 
 ### Version 6.0.1 (2026/12/08)
 
