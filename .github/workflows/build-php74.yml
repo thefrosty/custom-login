@@ -62,6 +62,16 @@ jobs:
           npm install --omit=dev
           npm prune --production
 
+      - name: Check no third-party updater is bundled
+        # WordPress.org doesn't allow plugins to ship their own updater. wp-utilities requires
+        # yahnis-elsts/plugin-update-checker (for its GitHubUpdateChecker, which Custom Login doesn't use), so
+        # composer-php74.json `replace`s it and it's never installed or autoloaded.
+        run: |
+          if [ -d vendor/yahnis-elsts ] || grep -q yahnis-elsts vendor/composer/autoload_files.php 2>/dev/null; then
+            echo "::error::yahnis-elsts/plugin-update-checker is in the PHP 7.4 package"
+            exit 1
+          fi
+
       - run: mkdir plugin-build
 
       - name: Create Artifact
