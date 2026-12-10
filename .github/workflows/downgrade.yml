@@ -52,7 +52,9 @@ jobs:
     if: |
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'release' && !github.event.release.prerelease)
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: some ubuntu-26.04 images (20261207) have no Ubuntu apt sources, so
+    # `apt-get install subversion` fails with "Unable to locate package subversion".
+    runs-on: ubuntu-24.04
     environment: WordPress.org
     permissions:
       contents: read
@@ -94,7 +96,7 @@ jobs:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.wporg-dry-run }}
 
       - name: Install Subversion
-        # Not on ubuntu-latest (24.04). The deploy action installs it the same way, but the check below runs first.
+        # Not preinstalled on the runner. The deploy action installs it the same way, but the check below runs first.
         run: |
           if ! command -v svn > /dev/null; then
             sudo apt-get update -y
