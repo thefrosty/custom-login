@@ -55,7 +55,7 @@ class CustomLoginTest extends TestCase
     public function testCustomLogin(): void
     {
         $this->assertInstanceOf(CustomLogin::class, $this->custom_login);
-        $this->assertCount(4, $this->reflection->getConstants());
+        $this->assertCount(10, $this->reflection->getConstants());
     }
 
     /**
