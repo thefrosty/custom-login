@@ -11,18 +11,24 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\Trait_;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor\CloningVisitor;
+use PhpParser\NodeVisitorAbstract;
 use Rector\Rector\AbstractRector;
 use Symplify\RuleDocGenerator\ValueObject\CodeSample\CodeSample;
 use Symplify\RuleDocGenerator\ValueObject\RuleDefinition;
+use function array_values;
 use function in_array;
 
 /**
- * Downgrade PHP 8.2 constants in traits by removing them from the trait:
- * - **private** constants (e.g. wp-utilities 4's `Api\Hash::KEY_CONSTANT`) are inlined where the trait uses them
- *   (`self::NAME` / `static::NAME`);
- * - public and protected constants (e.g. wp-utilities 4.5's `Api\WpRemote::REST_HEADER_TOTAL`) are only removed:
- *   CopyTraitConstantsRector has already copied them into every class that uses the trait, so `Class::NAME` and the
- *   trait's own `self::NAME` (which resolves to the using class) keep working.
+ * Downgrade PHP 8.2 constants in traits by removing them from the trait, after inlining **every** trait constant
+ * (private, protected and public, e.g. wp-utilities' `Api\Hash::KEY_CONSTANT` and `Api\WpRemote::FILTER_TIMEOUT`)
+ * where the trait itself uses it (`self::NAME` / `static::NAME`), so the trait's methods never depend on the using
+ * class having the constant. That matters because the vendor/ classes aren't prefixed: another plugin's class (built
+ * for PHP 8.2+, so without CopyTraitConstantsRector's copies) can end up using this downgraded trait.
+ *
+ * Public and protected constants also stay readable as `Class::NAME` on the classes this build processes:
+ * CopyTraitConstantsRector has copied them into every class that uses the trait.
  */
 final class DowngradeTraitConstantRector extends AbstractRector
 {
@@ -30,7 +36,12 @@ final class DowngradeTraitConstantRector extends AbstractRector
     /**
      * Class references that point at the trait's own constants.
      */
-    private const array SELF_REFERENCES = ['self', 'static'];
+    public const array SELF_REFERENCES = ['self', 'static'];
+
+    /**
+     * How deep constants may refer to each other (`A = self::B . '/x'`, `B = self::C`, …).
+     */
+    private const int MAX_NESTING = 5;
 
     /**
      * @return array<class-string<Node>>
@@ -50,55 +61,79 @@ final class DowngradeTraitConstantRector extends AbstractRector
             return null;
         }
 
-        /** @var array<string, Expr> $values Private constants, to inline. */
+        /** @var array<string, Expr> $values Every trait constant, to inline. */
         $values = [];
-        $removed = false;
         foreach ($node->stmts as $key => $statement) {
             if (!$statement instanceof ClassConst) {
                 continue;
             }
-            if ($statement->isPrivate()) {
-                foreach ($statement->consts as $const) {
-                    $values[$const->name->toString()] = $const->value;
-                }
+            foreach ($statement->consts as $const) {
+                $values[$const->name->toString()] = $const->value;
             }
             unset($node->stmts[$key]);
-            $removed = true;
         }
 
-        if (!$removed) {
+        if ($values === []) {
             return null;
         }
 
-        $node->stmts = array_values($node->stmts);
-        if ($values === []) {
-            return $node;
-        }
-        $this->traverseNodesWithCallable($node->stmts, static function (Node $fetch) use ($values): ?Expr {
-            if (
-                !$fetch instanceof ClassConstFetch ||
-                !$fetch->class instanceof Name ||
-                !in_array($fetch->class->toLowerString(), self::SELF_REFERENCES, true) ||
-                !$fetch->name instanceof Identifier ||
-                !isset($values[$fetch->name->toString()])
-            ) {
-                return null;
+        // A value can use another of the trait's constants (`ARGS = [self::PAGE => 1]`): resolve those first.
+        for ($pass = 0; $pass < self::MAX_NESTING; $pass++) {
+            foreach ($values as $name => $value) {
+                $values[$name] = $this->inline($value, $values);
             }
+        }
 
-            return clone $values[$fetch->name->toString()];
-        });
+        $node->stmts = $this->inline(array_values($node->stmts), $values);
 
         return $node;
+    }
+
+    /**
+     * Replace `self::NAME` / `static::NAME` fetches of the trait's constants with copies of their values.
+     * @template T of Node|Node[]
+     * @param T $nodes
+     * @param array<string, Expr> $values
+     * @return T
+     */
+    private function inline(Node|array $nodes, array $values): Node|array
+    {
+        $isNode = $nodes instanceof Node;
+        $result = (new NodeTraverser(new class ($values) extends NodeVisitorAbstract {
+            /**
+             * @param array<string, Expr> $values
+             */
+            public function __construct(private readonly array $values)
+            {
+            }
+
+            public function leaveNode(Node $node): ?Expr
+            {
+                if (
+                    !$node instanceof ClassConstFetch ||
+                    !$node->class instanceof Name ||
+                    !in_array($node->class->toLowerString(), DowngradeTraitConstantRector::SELF_REFERENCES, true) ||
+                    !$node->name instanceof Identifier ||
+                    !isset($this->values[$node->name->toString()])
+                ) {
+                    return null;
+                }
+
+                return (new NodeTraverser(new CloningVisitor()))->traverse([$this->values[$node->name->toString()]])[0];
+            }
+        }))->traverse($isNode ? [$nodes] : $nodes);
+
+        return $isNode ? $result[0] : $result;
     }
 
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition(
-            'Inline private trait constants, and remove all trait constants',
+            'Inline trait constants where the trait uses them, and remove them from the trait',
             [
                 new CodeSample(
-                    'trait Hash { private const KEY = "x"; public function key() { return self::KEY; } }',
-                    'trait Hash { public function key() { return "x"; } }'
+                    'trait Remote { public const TIMEOUT = "x/timeout"; public function f() { return self::TIMEOUT; } }',
+                    'trait Remote { public function f() { return "x/timeout"; } }'
                 ),
             ]
         );
