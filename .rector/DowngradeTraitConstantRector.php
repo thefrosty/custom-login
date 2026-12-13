@@ -91,10 +91,9 @@ final class DowngradeTraitConstantRector extends AbstractRector
 
     /**
      * Replace `self::NAME` / `static::NAME` fetches of the trait's constants with copies of their values.
-     * @template T of Node|Node[]
-     * @param T $nodes
+     * @param Node|Node[] $nodes
      * @param array<string, Expr> $values
-     * @return T
+     * @return Node|Node[] The same shape as $nodes.
      */
     private function inline(Node|array $nodes, array $values): Node|array
     {
@@ -119,7 +118,9 @@ final class DowngradeTraitConstantRector extends AbstractRector
                     return null;
                 }
 
-                return (new NodeTraverser(new CloningVisitor()))->traverse([$this->values[$node->name->toString()]])[0];
+                $value = $this->values[$node->name->toString()];
+
+                return (new NodeTraverser(new CloningVisitor()))->traverse([$value])[0];
             }
         }))->traverse($isNode ? [$nodes] : $nodes);
 
