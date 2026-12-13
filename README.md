@@ -15,7 +15,7 @@
 **Requires at least:** 6.7  
 **Tested up to:** 7.2.0  
 **Requires PHP**: 8.4  
-**Stable tag:** 6.1.1  
+**Stable tag:** 6.1.2  
 **License:** GPLv2 or later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -168,6 +168,11 @@ Custom Login showcase on the [Flickr group](https://flickr.com/groups/custom-log
 ](https://ps.w.org/custom-login/assets/screenshot-4.png)
 
 ## Changelog
+
+### Version 6.1.2 (2026/12/13)
+
+* Fix: "Undefined constant class@anonymous::FILTER_TIMEOUT" fatal error in the WordPress.org (PHP 7.4) build when another plugin bundles WP Utilities 4.5.
+* **Full Changelog**: https://github.com/thefrosty/custom-login/compare/6.1.1...6.1.2
 
 ### Version 6.1.1 (2026/12/10)
 
