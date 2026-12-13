@@ -16,8 +16,10 @@ use TheFrosty\WpUtilities\Utils\Composer;
 use function add_query_arg;
 use function admin_url;
 use function apply_filters;
+use function is_dir;
 use function printf;
 use function sprintf;
+use function trailingslashit;
 use function untrailingslashit;
 use function update_option;
 
@@ -37,6 +39,19 @@ class CustomLogin extends AbstractHookProvider
     public const string BUNDLED_AUTOLOADER = Composer::BUNDLED_AUTOLOADER;
     public const string OPTION = 'custom_login';
     public const string VERSION = '6.1.2';
+
+    /**
+     * Where this build gets updates. The source code and the GitHub release zip (`custom-login.zip`, PHP 8.4) update
+     * from GitHub releases; the PHP 7.4 build (WordPress.org, `custom-login-php74.zip`) rewrites this to
+     * UPDATE_SOURCE_WORDPRESS_ORG (see .github/workflows/build-php74.yml).
+     */
+    public const string UPDATE_SOURCE = self::UPDATE_SOURCE_GITHUB;
+    public const string UPDATE_SOURCE_GITHUB = 'github';
+    public const string UPDATE_SOURCE_WORDPRESS_ORG = 'wordpress.org';
+    public const string GITHUB_REPOSITORY = 'thefrosty/custom-login';
+    // The PHP 8.4 zip; releases also carry custom-login-php74.zip.
+    public const string GITHUB_RELEASE_ASSET_PATTERN = '/^custom-login\.zip$/';
+    private const string GIT_DIRECTORY = '.git';
 
     /**
      * Get the API URL.
@@ -59,6 +74,20 @@ class CustomLogin extends AbstractHookProvider
     public static function isComposerInstall(string $directory): bool
     {
         return Composer::isComposerInstall($directory);
+    }
+
+    /**
+     * Whether this install updates from GitHub releases: the GitHub release zip (PHP 8.4), unpacked as is. Not the
+     * WordPress.org (PHP 7.4) build, which keeps WordPress.org updates; not Composer installs, which update with
+     * Composer; and not a git clone, which updates with git.
+     * @param string $directory The plugin's directory.
+     * @return bool
+     */
+    public static function updatesFromGitHub(string $directory): bool
+    {
+        return self::UPDATE_SOURCE === self::UPDATE_SOURCE_GITHUB &&
+            !Composer::isComposerInstall($directory) &&
+            !is_dir(trailingslashit($directory) . self::GIT_DIRECTORY);
     }
 
     /**

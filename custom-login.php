@@ -39,6 +39,7 @@ use TheFrosty\WpUtilities\Plugin\PluginFactory;
 use TheFrosty\WpUtilities\Utils\Composer;
 use TheFrosty\WpUtilities\WpAdmin\DisablePluginAutoUpdates;
 use TheFrosty\WpUtilities\WpAdmin\DisablePluginUpdateCheck;
+use TheFrosty\WpUtilities\WpAdmin\GitHubUpdateChecker;
 
 /**
  * Maybe trigger an error notice "message" on the `admin_notices` action hook.
@@ -83,10 +84,12 @@ $plugin = PluginFactory::create('custom-login', __FILE__);
 $plugin->addServiceProvider(new ServiceProvider());
 $container = $plugin->getContainer();
 $isComposerInstall = Composer::isComposerInstall($plugin);
+$updatesFromGitHub = CustomLogin::updatesFromGitHub($plugin->getDirectory());
 $plugin
     ->add(new Cron())
-    // Composer installs are updated with Composer, so don't offer (or auto-install) the WordPress.org (PHP 7.4) build.
-    ->addIfCondition(DisablePluginUpdateCheck::class, $isComposerInstall)
+    // Composer installs are updated with Composer, and the GitHub release zip (PHP 8.4) from GitHub releases: don't
+    // offer either one the WordPress.org (PHP 7.4) build.
+    ->addIfCondition(DisablePluginUpdateCheck::class, $isComposerInstall || $updatesFromGitHub)
     ->addIfCondition(DisablePluginAutoUpdates::class, $isComposerInstall)
     ->addOnHook(CustomLogin::class, 'plugins_loaded', 5)
     ->addOnHook(Dashboard::class, 'load-index.php', 5, true, [Dashboard::getArgs()])
@@ -96,6 +99,14 @@ $plugin
     ->addOnHook(Settings::class, 'init', 10, true, [$container])
     ->addOnHook(SettingsUpgrades::class, 'init', 10, null, [$container])
     ->addOnHook(Tracking::class, 'admin_init', 10, true, [$container]);
+
+if ($updatesFromGitHub) {
+    $plugin->add(new GitHubUpdateChecker(
+        CustomLogin::GITHUB_REPOSITORY,
+        null,
+        CustomLogin::GITHUB_RELEASE_ASSET_PATTERN
+    ));
+}
 
 if ($isComposerInstall) {
     // Shown on the Plugins screen in place of the auto-updates toggle.

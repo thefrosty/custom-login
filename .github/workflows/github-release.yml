@@ -1,0 +1,113 @@
+name: GitHub Release Zip
+
+# Builds the GitHub release zip (custom-login.zip, PHP 8.4) the way deploy.yml does, installs it on WordPress, and
+# checks it updates from GitHub releases instead of WordPress.org: excluded from the WordPress.org update check,
+# auto-updates follow the site setting, and wp-utilities' GitHubUpdateChecker watches thefrosty/custom-login for the
+# custom-login.zip release asset (not custom-login-php74.zip).
+on:
+  pull_request:
+    branches-ignore:
+      - main
+      - master
+      - translate/*
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancels all previous workflow runs for the same branch that have not yet completed.
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (GitHub release zip)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: wordpress
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - "3306:3306"
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=10s --health-retries=10
+    env:
+      WP_DIR: ${{ github.workspace }}/wordpress
+      PLUGIN_DIR: ${{ github.workspace }}/wordpress/wp-content/plugins/custom-login
+      CHECKS_DIR: ${{ github.workspace }}/repo/tests/ci
+      WP_ADMIN_USER: admin
+      WP_ADMIN_PASSWORD: password
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          path: repo
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          extensions: curl, mysqli, zip
+          tools: composer:v2, wp-cli
+        env:
+          COMPOSER_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Ensure WP-CLI
+        run: |
+          # setup-php's wp-cli download occasionally fails; fall back to the official phar.
+          if ! command -v wp > /dev/null; then
+            curl -sSfL --retry 5 --retry-all-errors -o wp-cli.phar \
+              https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+            sudo install -m 0755 wp-cli.phar /usr/local/bin/wp
+          fi
+          wp --info
+
+      - name: Build the zip (like deploy.yml)
+        working-directory: repo
+        run: |
+          composer install --no-interaction --no-progress
+          composer update --no-dev --no-interaction --no-progress --optimize-autoloader
+          mkdir plugin-build
+          composer archive --format=zip --file="plugin-build/custom-login"
+          test -f plugin-build/custom-login.zip
+
+      - name: Install WordPress and the zip
+        run: |
+          mkdir -p "$WP_DIR" && cd "$WP_DIR"
+          wp core download
+          wp config create --dbname=wordpress --dbuser=root --dbpass=root \
+            --dbhost=127.0.0.1:${{ job.services.mysql.ports['3306'] }} --skip-check
+          wp config set WP_DEBUG true --raw
+          wp config set WP_DEBUG_LOG true --raw
+          wp config set WP_DEBUG_DISPLAY false --raw
+          wp core install --url=http://127.0.0.1 --title="GitHub zip CI" \
+            --admin_user="$WP_ADMIN_USER" --admin_password="$WP_ADMIN_PASSWORD" \
+            --admin_email=ci@example.com --skip-email
+          unzip -q "$GITHUB_WORKSPACE/repo/plugin-build/custom-login.zip" -d "$PLUGIN_DIR"
+          test -f "$PLUGIN_DIR/vendor/autoload.php" || { echo "::error::The zip must bundle vendor/"; exit 1; }
+          test ! -e "$PLUGIN_DIR/.git" || { echo "::error::The zip must not contain .git"; exit 1; }
+          wp plugin activate custom-login
+          wp plugin list --name=custom-login --field=status | grep -qx active
+
+      - name: Check it updates from GitHub releases
+        run: |
+          cd "$WP_DIR"
+          wp eval-file "$CHECKS_DIR/update-check.php" github
+
+      - name: Check for PHP errors
+        if: always()
+        run: |
+          log="$WP_DIR/wp-content/debug.log"
+          if [ -f "$log" ]; then
+            echo "::group::$log"
+            cat "$log"
+            echo "::endgroup::"
+            if grep -E 'PHP (Fatal error|Parse error)|Uncaught' "$log" | grep -q .; then
+              echo "::error::PHP fatal errors were logged"
+              exit 1
+            fi
+          fi

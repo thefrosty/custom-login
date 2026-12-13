@@ -169,6 +169,11 @@ Custom Login showcase on the [Flickr group](https://flickr.com/groups/custom-log
 
 ## Changelog
 
+### Unreleased
+
+* The GitHub release zip (`custom-login.zip`, PHP 8.4) now updates from GitHub releases instead of WordPress.org, so sites on PHP 8.4+ keep the PHP 8.4 code. The WordPress.org (PHP 7.4) build still updates from WordPress.org; Composer installs still update with Composer.
+* Require WP Utilities ^4.6.
+
 ### Version 6.1.2 (2026/12/13)
 
 * Fix: "Undefined constant class@anonymous::FILTER_TIMEOUT" fatal error in the WordPress.org (PHP 7.4) build when another plugin bundles WP Utilities 4.5.

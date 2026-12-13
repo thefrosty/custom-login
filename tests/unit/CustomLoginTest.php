@@ -88,6 +88,30 @@ class CustomLoginTest extends TestCase
     }
 
     /**
+     * Test updatesFromGitHub(): only a release zip with its bundled vendor/ and no git checkout.
+     */
+    public function testUpdatesFromGitHub(): void
+    {
+        $directory = trailingslashit(sys_get_temp_dir()) . 'custom-login-updates-' . uniqid();
+        wp_mkdir_p($directory . '/vendor');
+        // A Composer install (no bundled autoloader).
+        $this->assertFalse(CustomLogin::updatesFromGitHub($directory));
+
+        // The GitHub release zip.
+        file_put_contents(trailingslashit($directory) . Composer::BUNDLED_AUTOLOADER, '<?php');
+        $this->assertTrue(CustomLogin::updatesFromGitHub($directory));
+
+        // A git clone.
+        wp_mkdir_p($directory . '/.git');
+        $this->assertFalse(CustomLogin::updatesFromGitHub($directory));
+
+        rmdir($directory . '/.git');
+        unlink(trailingslashit($directory) . Composer::BUNDLED_AUTOLOADER);
+        rmdir($directory . '/vendor');
+        rmdir($directory);
+    }
+
+    /**
      * Test getSettings().
      */
     public function testGetSettings(): void

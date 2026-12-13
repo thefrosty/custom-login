@@ -52,6 +52,14 @@ jobs:
           sed -i 's/\* Requires PHP: 8\.4/* Requires PHP: 7.4/g' custom-login.php
           sed -i "s/'8\.4'/'7.4'/g" custom-login.php
 
+      - name: Update from WordPress.org
+        # The PHP 7.4 build is the WordPress.org one: no GitHub release updates (CustomLogin::UPDATE_SOURCE).
+        run: |
+          sed -i 's/UPDATE_SOURCE = self::UPDATE_SOURCE_GITHUB;/UPDATE_SOURCE = self::UPDATE_SOURCE_WORDPRESS_ORG;/' \
+            src/CustomLogin.php
+          grep -q 'UPDATE_SOURCE = self::UPDATE_SOURCE_WORDPRESS_ORG;' src/CustomLogin.php \
+            || { echo "::error::CustomLogin::UPDATE_SOURCE was not set to WordPress.org"; exit 1; }
+
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
