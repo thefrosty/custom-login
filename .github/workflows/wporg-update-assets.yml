@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - master
+  # Run by hand to update the plugin page assets (and readme.txt) between releases, e.g. the Live Preview blueprint.
+  # Pick a ref whose readme.txt matches the released version: the action also commits readme.txt to trunk.
+  workflow_dispatch:
 
 jobs:
   trunk:

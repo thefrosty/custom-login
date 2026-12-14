@@ -173,6 +173,7 @@ Custom Login showcase on the [Flickr group](https://flickr.com/groups/custom-log
 
 * The GitHub release zip (`custom-login.zip`, PHP 8.4) now updates from GitHub releases instead of WordPress.org, so sites on PHP 8.4+ keep the PHP 8.4 code. The WordPress.org (PHP 7.4) build still updates from WordPress.org; Composer installs still update with Composer.
 * Require WP Utilities ^4.5.2.
+* Add a WordPress Playground blueprint (`.wordpress-org/blueprints/blueprint.json`) for the WordPress.org Live Preview button.
 
 ### Version 6.1.2 (2026/12/13)
 
