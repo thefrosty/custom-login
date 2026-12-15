@@ -83,6 +83,7 @@ class Dashboard extends DashboardWidget
         echo '<hr>';
         echo $div_open;
         printf('<h4>%s</h4>', esc_html__('Custom Login Extensions', 'custom-login'));
+        // phpcs:ignore SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- Read by the included $template.
         $instance = $this;
         $collection = 'https://frosty.media/wp-json/wp/v2/extensions';
         $query = [
@@ -99,12 +100,14 @@ class Dashboard extends DashboardWidget
                 $this->setTransient($transient, $post, DAY_IN_SECONDS);
             }
         }
+        // phpcs:ignore SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- Read by the included $template.
         $posts = is_object($post) ? [$post] :
             $this->retrieveBodyCached(
                 'https://frosty.media/wp-json/wp/v2/extensions?per_page=1&plugin_tag=29&_fields=id,date,link,title.rendered,content.rendered,excerpt.rendered',
                 WEEK_IN_SECONDS
             );
 
+        // phpcs:ignore SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- Read by the included $template.
         $renderContent = false;
         include $template;
         echo $div_close;

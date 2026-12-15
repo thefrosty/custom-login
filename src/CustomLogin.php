@@ -12,7 +12,6 @@ use TheFrosty\CustomLogin\Settings\OptionValue;
 use TheFrosty\CustomLogin\WpAdmin\Extensions;
 use TheFrosty\WpUtilities\Plugin\AbstractHookProvider;
 use TheFrosty\WpUtilities\Utils\Composer;
-
 use function add_query_arg;
 use function admin_url;
 use function apply_filters;
@@ -33,6 +32,7 @@ class CustomLogin extends AbstractHookProvider
     use Activator;
 
     public const string API_URL = 'https://frosty.media/';
+
     /**
      * @deprecated 6.0.1 Use \TheFrosty\WpUtilities\Utils\Composer::BUNDLED_AUTOLOADER.
      */
@@ -49,6 +49,7 @@ class CustomLogin extends AbstractHookProvider
     public const string UPDATE_SOURCE_GITHUB = 'github';
     public const string UPDATE_SOURCE_WORDPRESS_ORG = 'wordpress.org';
     public const string GITHUB_REPOSITORY = 'thefrosty/custom-login';
+
     // The PHP 8.4 zip; releases also carry custom-login-php74.zip.
     public const string GITHUB_RELEASE_ASSET_PATTERN = '/^custom-login\.zip$/';
     private const string GIT_DIRECTORY = '.git';
