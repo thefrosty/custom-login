@@ -75,23 +75,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Install SVN
-        run: sudo apt-get update && sudo apt-get install -y subversion
-
-      - name: Setup
+      - name: Setup PHP ${{ matrix.php-version }} and WordPress ${{ matrix.wp-version }}
         id: ci-setup
         uses: thefrosty/wp-utilities-dev/actions/ci-setup@main
         with:
+          db-host: 127.0.0.1:${{ job.services.mysql.ports['3306'] }}
+          db-name: ${{ env.WORDPRESS_DB_NAME }}
+          db-pass: ${{ env.WORDPRESS_DB_PASS }}
+          db-user: ${{ env.WORDPRESS_DB_USER }}
           extensions: 'curl, mysql, mysqli, zip'
           extensions-cache-key: run-phpunit-${{ matrix.wp-version }}-${{ matrix.php-version }}
           php-version: ${{ matrix.php-version }}
           token: ${{ secrets.GITHUB_TOKEN }}
           tools: 'composer, phpunit:11'
-
-      - name: Setup WordPress ${{ matrix.wp-version }}
-        run: |
-          chmod u+x vendor/bin/install-wp-tests.sh
-          ./vendor/bin/install-wp-tests.sh ${{ env.WORDPRESS_DB_NAME }} ${{ env.WORDPRESS_DB_USER }} ${{ env.WORDPRESS_DB_PASS }} 127.0.0.1:${{ job.services.mysql.ports['3306'] }} ${{ matrix.wp-version }} true
+          wp-tests: 'true'
+          wp-version: ${{ matrix.wp-version }}
 
       - name: Run PHPUnit
         id: phpunit
