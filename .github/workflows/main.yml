@@ -1,13 +1,20 @@
 name: CI Tests
 
+# A change to only Markdown or docs/ skips CI.
 on:
   push:
     branches: [ develop ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   pull_request:
     branches-ignore:
       - main
       - master
       - translate/*
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
 
 permissions:
   contents: read
