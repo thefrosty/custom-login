@@ -24,15 +24,6 @@ jobs:
   test:
     name: Test (GitHub release zip)
     runs-on: ubuntu-latest
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_DATABASE: wordpress
-          MYSQL_ROOT_PASSWORD: root
-        ports:
-          - "3306:3306"
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=10s --health-retries=10
     env:
       WP_DIR: ${{ github.workspace }}/wordpress
       PLUGIN_DIR: ${{ github.workspace }}/wordpress/wp-content/plugins/custom-login
@@ -45,6 +36,14 @@ jobs:
         uses: actions/checkout@v7
         with:
           path: repo
+
+      # The runner's own MySQL (8.4 on ubuntu-latest, root/root), in place of a service container.
+      - name: Start MySQL
+        run: |
+          sudo systemctl start mysql.service
+          for _ in $(seq 1 30); do mysqladmin ping --host=127.0.0.1 --user=root --password=root --silent 2>/dev/null && break; sleep 1; done
+          mysqladmin create wordpress --host=127.0.0.1 --user=root --password=root
+          mysql --version
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -80,7 +79,7 @@ jobs:
           mkdir -p "$WP_DIR" && cd "$WP_DIR"
           wp core download
           wp config create --dbname=wordpress --dbuser=root --dbpass=root \
-            --dbhost=127.0.0.1:${{ job.services.mysql.ports['3306'] }} --skip-check
+            --dbhost=127.0.0.1 --skip-check
           wp config set WP_DEBUG true --raw
           wp config set WP_DEBUG_LOG true --raw
           wp config set WP_DEBUG_DISPLAY false --raw

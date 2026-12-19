@@ -57,15 +57,6 @@ jobs:
         php-version: [ "8.4" ]
         wp-version: [ 'latest' ]
         coverage: [ true ]
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_DATABASE: wordpress_test
-          MYSQL_ROOT_PASSWORD: root
-        ports:
-          - "3306:3306"
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=10s --health-retries=10
     env:
       WORDPRESS_DB_NAME: wordpress_test
       WORDPRESS_DB_PASS: root
@@ -79,12 +70,12 @@ jobs:
         id: ci-setup
         uses: thefrosty/wp-utilities-dev/actions/ci-setup@main
         with:
-          db-host: 127.0.0.1:${{ job.services.mysql.ports['3306'] }}
           db-name: ${{ env.WORDPRESS_DB_NAME }}
           db-pass: ${{ env.WORDPRESS_DB_PASS }}
           db-user: ${{ env.WORDPRESS_DB_USER }}
           extensions: 'curl, mysql, mysqli, zip'
           extensions-cache-key: run-phpunit-${{ matrix.wp-version }}-${{ matrix.php-version }}
+          mysql: 'true'
           php-version: ${{ matrix.php-version }}
           token: ${{ secrets.GITHUB_TOKEN }}
           tools: 'composer, phpunit:11'
@@ -96,7 +87,6 @@ jobs:
         run: composer phpunit
         env:
           CHANGED_FILES: ${{ steps.ci-setup.outputs.files }}
-          DB_PORT: ${{ job.services.mysql.ports[3306] }}
 
       - name: Check code coverage
         if: ${{ matrix.coverage }}
