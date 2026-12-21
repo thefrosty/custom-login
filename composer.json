@@ -28,7 +28,7 @@
     "php": "^8.4",
     "ext-json": "*",
     "dwnload/edd-software-license-manager": "^3.0.2",
-    "dwnload/wp-settings-api": "^4.1",
+    "dwnload/wp-settings-api": "^4.3",
     "php-di/php-di": "^7.0.7",
     "psr/container": "^2.0",
     "thefrosty/wp-utilities": "^4.5.2"
