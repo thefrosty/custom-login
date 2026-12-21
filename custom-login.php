@@ -127,5 +127,7 @@ add_action('init', static function () use ($plugin): void {
 }, 2);
 
 register_activation_hook(__FILE__, static function (): void {
+    // This file must parse on older PHP so it can show the version notice: keep the parentheses.
+    // phpcs:ignore TheFrostyCodingStandard.PHP.ParenthesesAroundNew.Unnecessary
     (new CustomLogin())->activate();
 });
