@@ -15,7 +15,7 @@
 **Requires at least:** 6.7  
 **Tested up to:** 7.2.0  
 **Requires PHP**: 8.4  
-**Stable tag:** 6.2.0  
+**Stable tag:** 6.2.1  
 **License:** GPLv2 or later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -169,9 +169,13 @@ Custom Login showcase on the [Flickr group](https://flickr.com/groups/custom-log
 
 ## Changelog
 
-### Unreleased
+### Version 6.2.1 (2026/12/21)
 
 * Fix the "Extensions" list in the settings page sidebar: its bullets hung outside the box.
+* Image settings have a Remove button, and the preview goes away when the field is emptied.
+* The settings page sidebar is wider, and on small screens it comes after the settings instead of before them.
+* Require WP Settings API ^4.4.
+* **Full Changelog**: https://github.com/thefrosty/custom-login/compare/6.2.0...6.2.1
 
 ### Version 6.2.0 (2026/12/21)
 
