@@ -38,7 +38,7 @@ class CustomLogin extends AbstractHookProvider
      */
     public const string BUNDLED_AUTOLOADER = Composer::BUNDLED_AUTOLOADER;
     public const string OPTION = 'custom_login';
-    public const string VERSION = '6.2.0';
+    public const string VERSION = '6.2.1';
 
     /**
      * Where this build gets updates. The source code and the GitHub release zip (`custom-login.zip`, PHP 8.4) update
