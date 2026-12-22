@@ -180,7 +180,7 @@ class Settings extends AbstractContainerProvider implements OptionKey
         $this->postbox(
             'custom-login-extensions',
             sprintf(__('Extensions %s', 'custom-login'), '<small class="dashicons dashicons-external"></small>'),
-            $content
+            sprintf('<ul>%s</ul>', $content) // The template only prints the list items.
         );
     }
 }

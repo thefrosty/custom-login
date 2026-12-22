@@ -135,5 +135,6 @@ class SettingsTest extends TestCase
         $extensions = $this->capture(fn() => $this->invoke($this->settings, 'sidebarExtensions', $api));
         $this->assertStringContainsString('custom-login-extensions', $extensions);
         $this->assertStringContainsString('Example Extension', $extensions);
+        $this->assertMatchesRegularExpression('#<ul>\s*<li>.*Example Extension.*</li>\s*</ul>#s', $extensions);
     }
 }
