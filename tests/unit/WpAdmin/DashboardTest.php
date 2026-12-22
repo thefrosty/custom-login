@@ -7,6 +7,7 @@ namespace TheFrosty\CustomLogin\Tests\WpAdmin;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use ReflectionClass;
+use RuntimeException;
 use TheFrosty\CustomLogin\Settings\Api\Factory;
 use TheFrosty\CustomLogin\Settings\OptionKey;
 use TheFrosty\CustomLogin\Settings\OptionValue;
@@ -40,6 +41,10 @@ class DashboardTest extends TestCase
     public function tearDown(): void
     {
         delete_option(Factory::getSection(Factory::SECTION_GENERAL));
+        // renderWidget() caches the extension it fetched; the next test must fetch again.
+        global $wpdb;
+        $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_%'");
+        wp_cache_flush();
         parent::tearDown();
     }
 
@@ -77,7 +82,35 @@ class DashboardTest extends TestCase
     }
 
     /**
-     * Test renderWidget() adds the latest extension to the widget.
+     * Test renderWidget() adds a random extension to the widget (wp-utilities' retrieveRandomPost()), and caches it.
+     */
+    public function testRenderWidgetRandomExtension(): void
+    {
+        $this->fakeHttp(
+            [
+                (object)[
+                    'link' => 'https://frosty.media/plugins/random-extension/',
+                    'title' => (object)['rendered' => 'Random Extension'],
+                    'date' => '2026-01-01T00:00:00',
+                    'content' => (object)['rendered' => '<p>Content</p>'],
+                ],
+            ],
+            headers: [Dashboard::REST_HEADER_TOTAL => '3']
+        );
+        $template = dirname((new ReflectionClass(View::class))->getFileName(), 3) . '/views/dashboard-widget/rest.php';
+        $render = fn(): string => $this->capture(
+            fn() => $this->invoke($this->dashboard, 'renderWidget', '<div class="open">', '</div>', $template)
+        );
+        $this->assertStringContainsString('Random Extension', $render());
+
+        // Cached: no further requests.
+        remove_all_filters('pre_http_request');
+        add_filter('pre_http_request', static fn(): never => throw new RuntimeException('Not cached'));
+        $this->assertStringContainsString('Random Extension', $render());
+    }
+
+    /**
+     * Test renderWidget() falls back to the latest extension when no random one can be fetched (no total).
      */
     public function testRenderWidget(): void
     {

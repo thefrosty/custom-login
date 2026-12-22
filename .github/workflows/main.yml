@@ -1,11 +1,20 @@
 name: CI Tests
 
+# A change to only Markdown or docs/ skips CI.
 on:
+  push:
+    branches: [ develop ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   pull_request:
     branches-ignore:
       - main
       - master
       - translate/*
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
 
 permissions:
   contents: read
@@ -57,15 +66,6 @@ jobs:
         php-version: [ "8.4" ]
         wp-version: [ 'latest' ]
         coverage: [ true ]
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_DATABASE: wordpress_test
-          MYSQL_ROOT_PASSWORD: root
-        ports:
-          - "3306:3306"
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=10s --health-retries=10
     env:
       WORDPRESS_DB_NAME: wordpress_test
       WORDPRESS_DB_PASS: root
@@ -75,30 +75,27 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Install SVN
-        run: sudo apt-get update && sudo apt-get install -y subversion
-
-      - name: Setup
+      - name: Setup PHP ${{ matrix.php-version }} and WordPress ${{ matrix.wp-version }}
         id: ci-setup
         uses: thefrosty/wp-utilities-dev/actions/ci-setup@main
         with:
+          db-name: ${{ env.WORDPRESS_DB_NAME }}
+          db-pass: ${{ env.WORDPRESS_DB_PASS }}
+          db-user: ${{ env.WORDPRESS_DB_USER }}
           extensions: 'curl, mysql, mysqli, zip'
           extensions-cache-key: run-phpunit-${{ matrix.wp-version }}-${{ matrix.php-version }}
+          mysql: 'true'
           php-version: ${{ matrix.php-version }}
           token: ${{ secrets.GITHUB_TOKEN }}
           tools: 'composer, phpunit:11'
-
-      - name: Setup WordPress ${{ matrix.wp-version }}
-        run: |
-          chmod u+x vendor/bin/install-wp-tests.sh
-          ./vendor/bin/install-wp-tests.sh ${{ env.WORDPRESS_DB_NAME }} ${{ env.WORDPRESS_DB_USER }} ${{ env.WORDPRESS_DB_PASS }} 127.0.0.1:${{ job.services.mysql.ports['3306'] }} ${{ matrix.wp-version }} true
+          wp-tests: 'true'
+          wp-version: ${{ matrix.wp-version }}
 
       - name: Run PHPUnit
         id: phpunit
         run: composer phpunit
         env:
           CHANGED_FILES: ${{ steps.ci-setup.outputs.files }}
-          DB_PORT: ${{ job.services.mysql.ports[3306] }}
 
       - name: Check code coverage
         if: ${{ matrix.coverage }}

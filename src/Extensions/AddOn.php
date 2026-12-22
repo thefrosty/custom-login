@@ -12,7 +12,6 @@ use TheFrosty\CustomLogin\Settings\Api\Factory;
 use TheFrosty\WpUtilities\Plugin\HooksTrait;
 use TheFrosty\WpUtilities\Plugin\Plugin;
 use TheFrosty\WpUtilities\Plugin\WpHooksInterface;
-
 use function __;
 use function admin_url;
 use function array_merge;

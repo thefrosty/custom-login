@@ -55,7 +55,7 @@ class CustomLoginTest extends TestCase
     public function testCustomLogin(): void
     {
         $this->assertInstanceOf(CustomLogin::class, $this->custom_login);
-        $this->assertCount(4, $this->reflection->getConstants());
+        $this->assertCount(10, $this->reflection->getConstants());
     }
 
     /**
@@ -83,6 +83,30 @@ class CustomLoginTest extends TestCase
         $this->assertFalse(CustomLogin::isComposerInstall($directory . '/'));
 
         unlink(trailingslashit($directory) . CustomLogin::BUNDLED_AUTOLOADER);
+        rmdir($directory . '/vendor');
+        rmdir($directory);
+    }
+
+    /**
+     * Test updatesFromGitHub(): only a release zip with its bundled vendor/ and no git checkout.
+     */
+    public function testUpdatesFromGitHub(): void
+    {
+        $directory = trailingslashit(sys_get_temp_dir()) . 'custom-login-updates-' . uniqid();
+        wp_mkdir_p($directory . '/vendor');
+        // A Composer install (no bundled autoloader).
+        $this->assertFalse(CustomLogin::updatesFromGitHub($directory));
+
+        // The GitHub release zip.
+        file_put_contents(trailingslashit($directory) . Composer::BUNDLED_AUTOLOADER, '<?php');
+        $this->assertTrue(CustomLogin::updatesFromGitHub($directory));
+
+        // A git clone.
+        wp_mkdir_p($directory . '/.git');
+        $this->assertFalse(CustomLogin::updatesFromGitHub($directory));
+
+        rmdir($directory . '/.git');
+        unlink(trailingslashit($directory) . Composer::BUNDLED_AUTOLOADER);
         rmdir($directory . '/vendor');
         rmdir($directory);
     }

@@ -15,7 +15,6 @@ use TheFrosty\CustomLogin\Settings\OptionKey;
 use TheFrosty\CustomLogin\Settings\OptionValue;
 use TheFrosty\WpUtilities\Plugin\AbstractContainerProvider;
 use TheFrosty\WpUtilities\Utils\Viewable;
-
 use function apply_filters;
 use function is_string;
 use function sprintf;
@@ -125,6 +124,7 @@ class Extensions extends AbstractContainerProvider
     {
         global $pagenow;
 
+        // phpcs:ignore SlevomatCodingStandard.Variables.DisallowSuperGlobalVariable.DisallowedSuperGlobalVariable -- Only checks whether the plugins screen is filtered.
         if ($pagenow !== 'plugins.php' || isset($_GET['plugin_status'])) {
             return $plugins;
         }

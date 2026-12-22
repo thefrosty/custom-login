@@ -4,6 +4,9 @@ on:
   pull_request:
     branches-ignore:
       - translate/*
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
 
 jobs:
   security-checker:

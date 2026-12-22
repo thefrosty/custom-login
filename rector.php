@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
+use TheFrosty\CustomLogin\Rector\CopyTraitConstantsRector;
 use TheFrosty\CustomLogin\Rector\DowngradeEnumCaseFetchRector;
 use TheFrosty\CustomLogin\Rector\DowngradeIntersectionTypedPropertyRector;
 use TheFrosty\CustomLogin\Rector\DowngradeParenthesizedNewRector;
@@ -14,7 +15,7 @@ foreach (glob(__DIR__ . '/.rector/*.php') ?: [] as $rule) {
     require_once $rule;
 }
 
-return RectorConfig::configure()
+$config = RectorConfig::configure()
     ->withPaths([
         __DIR__ . '/custom-login.php',
         __DIR__ . '/functions.php',
@@ -37,7 +38,15 @@ return RectorConfig::configure()
     // (e.g. `wp_register_style(..., ver: '1.0')`); without them those calls are silently skipped.
     ->withAutoloadPaths(array_filter([
         __DIR__ . '/vendor/php-stubs/wordpress-stubs/wordpress-stubs.php',
-    ], 'is_file'))
+    ], 'is_file'));
+
+// The build runs Rector twice (see .github/workflows/build-php74.yml): first this phase alone, which copies trait
+// constants into the classes that use them (it reads the traits' unmodified source), then the full downgrade.
+if (getenv(CopyTraitConstantsRector::ENV_PHASE) === CopyTraitConstantsRector::PHASE) {
+    return $config->withRules([CopyTraitConstantsRector::class]);
+}
+
+return $config
     ->withDowngradeSets(php74: true)
     ->withRules([
         DowngradeEnumCaseFetchRector::class,

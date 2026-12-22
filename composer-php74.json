@@ -26,14 +26,17 @@
     "php": ">=7.4",
     "ext-json": "*",
     "dwnload/edd-software-license-manager": "^2.3.3",
-    "dwnload/wp-settings-api": "^4.1",
+    "dwnload/wp-settings-api": "^4.3",
     "php-di/php-di": "^7.0.7",
     "psr/container": "^2.0",
-    "thefrosty/wp-utilities": "^4.4"
+    "thefrosty/wp-utilities": "^4.5.2"
   },
   "require-dev": {
     "php-stubs/wordpress-stubs": "^7.1",
     "rector/rector": "^2.0"
+  },
+  "replace": {
+    "yahnis-elsts/plugin-update-checker": "*"
   },
   "autoload": {
     "files": [

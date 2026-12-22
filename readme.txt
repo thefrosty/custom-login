@@ -5,7 +5,7 @@ Tags: admin, branding, customization, custom login, logo
 Requires at least: 6.7
 Tested up to: 7.2.0
 Requires PHP: 7.4
-Stable tag: 6.0.1
+Stable tag: 6.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,33 @@ Custom Login showcase on the [Flickr group](https://flickr.com/groups/custom-log
 4. Custom Login Extensions Installer (an active license key is required).
 
 == Changelog ==
+
+= Version 6.2.0 (2026/12/21) =
+
+* The GitHub release zip (`custom-login.zip`, PHP 8.4) now updates from GitHub releases instead of WordPress.org, so sites on PHP 8.4+ keep the PHP 8.4 code. The WordPress.org (PHP 7.4) build still updates from WordPress.org; Composer installs still update with Composer.
+* Require WP Utilities ^4.5.2.
+* Add a WordPress Playground blueprint (`.wordpress-org/blueprints/blueprint.json`) for the WordPress.org Live Preview button.
+* Require WP Settings API ^4.3: a cleaner settings page with keyboard-accessible tabs, and settings sanitized by field type.
+* **Full Changelog**: https://github.com/thefrosty/custom-login/compare/6.1.2...6.2.0
+
+= Version 6.1.2 (2026/12/13) =
+
+* Fix: "Undefined constant class@anonymous::FILTER_TIMEOUT" fatal error in the WordPress.org (PHP 7.4) build when another plugin bundles WP Utilities 4.5.
+* **Full Changelog**: https://github.com/thefrosty/custom-login/compare/6.1.1...6.1.2
+
+= Version 6.1.1 (2026/12/10) =
+
+* The WordPress.org (PHP 7.4) build no longer bundles yahnis-elsts/plugin-update-checker (a WP Utilities dependency Custom Login doesn't use).
+* **Full Changelog**: https://github.com/thefrosty/custom-login/compare/6.1.0...6.1.1
+
+= Version 6.1.0 (2026/12/10) =
+
+* Requires WordPress 6.7 everywhere: the WordPress.org (PHP 7.4) build no longer lowers it to 6.4.
+* The dashboard widget shows a random Custom Login extension (cached for a day), and its feeds request only the fields they use.
+* Require WP Utilities ^4.5.
+* Fix the PHP 7.4 build with WP Utilities 4.5 (Rector now downgrades public trait constants).
+* Development: releases deploy the PHP 7.4 build to WordPress.org again, with a dry-run option.
+* **Full Changelog**: https://github.com/thefrosty/custom-login/compare/6.0.1...6.1.0
 
 = Version 6.0.1 (2026/12/08) =
 
@@ -253,6 +280,9 @@ Custom Login showcase on the [Flickr group](https://flickr.com/groups/custom-log
 [All Releases](https://github.com/thefrosty/custom-login/releases)
 
 == Upgrade Notice ==
+
+= 6.1.0 =
+Requires WordPress version >= 6.7.
 
 = 6.0.0 =
 Breaking: the container is now PHP-DI instead of Pimple; update custom code or extensions that use `$container['id']`. On multisite, site admins without `unfiltered_html` can no longer change Custom JavaScript.

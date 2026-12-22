@@ -173,10 +173,10 @@ class TestCase extends PhpUnitTestCase
      * @param mixed $body
      * @param int $code
      */
-    protected function fakeHttp(mixed $body, int $code = 200): void
+    protected function fakeHttp(mixed $body, int $code = 200, array $headers = []): void
     {
         add_filter('pre_http_request', static fn(): array => [
-            'headers' => [],
+            'headers' => $headers,
             'body' => wp_json_encode($body),
             'response' => ['code' => $code, 'message' => 'OK'],
             'cookies' => [],

@@ -32,6 +32,12 @@ jobs:
         run: |
           composer install --no-interaction
 
+      - name: Run Rector (copy trait constants into classes)
+        # Before the main run, which removes constants from traits (see rector.php).
+        run: vendor/bin/rector --debug --ansi
+        env:
+          CUSTOM_LOGIN_RECTOR_PHASE: copy-trait-constants
+
       - name: Run Rector
         run: vendor/bin/rector --debug --ansi
 
@@ -43,9 +49,16 @@ jobs:
 
       - name: Transform Requires PHP via sed
         run: |
-          sed -i 's/\* Requires at least: 6\.7/* Requires at least: 6.4/g' custom-login.php
           sed -i 's/\* Requires PHP: 8\.4/* Requires PHP: 7.4/g' custom-login.php
           sed -i "s/'8\.4'/'7.4'/g" custom-login.php
+
+      - name: Update from WordPress.org
+        # The PHP 7.4 build is the WordPress.org one: no GitHub release updates (CustomLogin::UPDATE_SOURCE).
+        run: |
+          sed -i 's/UPDATE_SOURCE = self::UPDATE_SOURCE_GITHUB;/UPDATE_SOURCE = self::UPDATE_SOURCE_WORDPRESS_ORG;/' \
+            src/CustomLogin.php
+          grep -q 'UPDATE_SOURCE = self::UPDATE_SOURCE_WORDPRESS_ORG;' src/CustomLogin.php \
+            || { echo "::error::CustomLogin::UPDATE_SOURCE was not set to WordPress.org"; exit 1; }
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -56,6 +69,16 @@ jobs:
         run: |
           npm install --omit=dev
           npm prune --production
+
+      - name: Check no third-party updater is bundled
+        # WordPress.org doesn't allow plugins to ship their own updater. wp-utilities requires
+        # yahnis-elsts/plugin-update-checker (for its GitHubUpdateChecker, which Custom Login doesn't use), so
+        # composer-php74.json `replace`s it and it's never installed or autoloaded.
+        run: |
+          if [ -d vendor/yahnis-elsts ] || grep -q yahnis-elsts vendor/composer/autoload_files.php 2>/dev/null; then
+            echo "::error::yahnis-elsts/plugin-update-checker is in the PHP 7.4 package"
+            exit 1
+          fi
 
       - run: mkdir plugin-build
 
