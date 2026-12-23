@@ -124,6 +124,13 @@ jobs:
           fi
           echo "No files in the build are ignored by SVN."
 
+      - name: Give Subversion time to commit
+        # Its default is 600 seconds. WordPress.org can take longer than that to answer a commit with about 2,000
+        # files, and then the deploy fails with "E175012: Connection timed out" (6.1.0, 6.2.0 and 6.2.1).
+        run: |
+          mkdir -p ~/.subversion
+          printf '[global]\nhttp-timeout = 3600\n' > ~/.subversion/servers
+
       - name: WordPress Plugin Deploy
         uses: 10up/action-wordpress-plugin-deploy@stable
         with:
