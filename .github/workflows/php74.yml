@@ -227,6 +227,22 @@ jobs:
         working-directory: ${{ env.ACCEPTANCE_DIR }}
         run: npx playwright test
 
+      - name: Check the license manager
+        # Only paid extensions use the bundled license manager, so register one like they do. It adds a settings section,
+        # so this runs after the browser tests.
+        run: |
+          mkdir -p "$WP_DIR/wp-content/mu-plugins"
+          cp "$CHECKS_DIR/license-manager-addon.php" "$WP_DIR/wp-content/mu-plugins/"
+          code=$(curl -s -L -o license.html -w '%{http_code}' -b cookies.txt -c cookies.txt \
+            "$SITE_URL/wp-admin/options-general.php?page=custom-login")
+          if [ "$code" != "200" ] || ! grep -q 'EddSoftwareLicenseManagerButton' license.html \
+            || ! grep -q 'data-1p-ignore' license.html; then
+            echo "::error::The license field is missing from the settings page (HTTP $code)"
+            exit 1
+          fi
+          cd "$WP_DIR"
+          wp eval-file "$CHECKS_DIR/license-manager.php"
+
       - name: Upload Playwright report
         if: ${{ failure() }}
         uses: actions/upload-artifact@v7
