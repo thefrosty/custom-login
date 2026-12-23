@@ -25,7 +25,7 @@
   "require": {
     "php": ">=7.4",
     "ext-json": "*",
-    "dwnload/edd-software-license-manager": "^2.3.3",
+    "dwnload/edd-software-license-manager": "^3.0.2",
     "dwnload/wp-settings-api": "^4.4",
     "php-di/php-di": "^7.0.7",
     "thefrosty/wp-utilities": "^4.5.2"
@@ -53,7 +53,7 @@
       "plugin-build/",
       "tests",
       "!vendor/",
-      "composer-php74.json",
+      ".php74",
       "composer.json",
       "composer.lock",
       "package.json",

@@ -1,11 +1,19 @@
 version: 2
 updates:
 
+# "/.php74" holds the composer.json of the PHP 7.4 (WordPress.org) build. A package in both files gets one pull request
+# that updates both, and "PHP 7.4 Compatibility" tests it on PHP 7.4 before it's merged.
 - package-ecosystem: "composer"
-  directory: "/"
+  directories:
+    - "/"
+    - "/.php74"
   schedule:
     interval: "weekly"
   target-branch: "develop"
+  groups:
+    composer:
+      group-by: dependency-name
+      patterns: ["*"]
 
 - package-ecosystem: "github-actions"
   directory: "/"
