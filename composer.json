@@ -30,13 +30,11 @@
     "dwnload/edd-software-license-manager": "^3.0.2",
     "dwnload/wp-settings-api": "^4.4",
     "php-di/php-di": "^7.0.7",
-    "psr/container": "^2.0",
     "thefrosty/wp-utilities": "^4.5.2"
   },
   "require-dev": {
     "ext-simplexml": "*",
     "php-stubs/wordpress-stubs": "^7.1",
-    "phpunit/php-code-coverage": "^11",
     "phpunit/phpunit": "^11.3.6",
     "rector/rector": "^2.0",
     "roots/wordpress": "^7.0",
@@ -66,7 +64,7 @@
     "phpcs": "bash ./vendor/bin/phpcs.sh --standard=phpcs-ruleset.xml",
     "phpcs:fix": "bash ./vendor/bin/phpcbf.sh --standard=phpcs-ruleset.xml",
     "phpunit": "./vendor/bin/phpunit --colors",
-    "phpunit-coverage": "./vendor/bin/phpunit --colors && php ./tests/clover-results.php ./tests/clover.xml 90",
+    "phpunit-coverage": "./vendor/bin/phpunit --colors && ./vendor/bin/clover-results.php ./tests/clover.xml 90",
     "refactor": "rector --ansi",
     "test:refactor": "rector --dry-run --debug --ansi",
     "tests": [
