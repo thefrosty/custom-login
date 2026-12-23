@@ -117,13 +117,9 @@ Custom Login showcase on the [Flickr group](https://flickr.com/groups/custom-log
 = Version 6.3.0 (2026/12/23) =
 
 * Removed usage tracking: its setting, its notice and the 20% coupon it offered. No check-in was ever sent, so the coupon couldn't be claimed.
-* **Full Changelog**: https://github.com/thefrosty/custom-login/compare/6.2.2...6.3.0
-
-= Version 6.2.2 (2026/12/23) =
-
 * Cron events are scheduled in UTC. Before, the first run was off by the site's UTC offset, so up to 14 hours late.
 * Development: `psr/container` is no longer required directly, WP Utilities brings it. The coverage check comes from WP Utilities Dev.
-* **Full Changelog**: https://github.com/thefrosty/custom-login/compare/6.2.1...6.2.2
+* **Full Changelog**: https://github.com/thefrosty/custom-login/compare/6.2.1...6.3.0
 
 = Version 6.2.1 (2026/12/21) =
 
