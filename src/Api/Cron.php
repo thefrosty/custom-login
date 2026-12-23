@@ -6,7 +6,7 @@ namespace TheFrosty\CustomLogin\Api;
 
 use TheFrosty\WpUtilities\Plugin\AbstractHookProvider;
 use function array_key_exists;
-use function current_time;
+use function time;
 use function wp_next_scheduled;
 use function wp_schedule_event;
 
@@ -64,7 +64,7 @@ class Cron extends AbstractHookProvider
     private function dailyEvents(): void
     {
         if (!wp_next_scheduled(self::HOOK_DAILY)) {
-            wp_schedule_event(current_time('timestamp'), 'daily', self::HOOK_DAILY);
+            wp_schedule_event(time(), 'daily', self::HOOK_DAILY);
         }
     }
 
@@ -75,7 +75,7 @@ class Cron extends AbstractHookProvider
     private function weeklyEvents(): void
     {
         if (!wp_next_scheduled(self::HOOK_WEEKLY)) {
-            wp_schedule_event(current_time('timestamp'), 'weekly', self::HOOK_WEEKLY);
+            wp_schedule_event(time(), 'weekly', self::HOOK_WEEKLY);
         }
     }
 }
