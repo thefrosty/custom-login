@@ -28,7 +28,6 @@
     "dwnload/edd-software-license-manager": "^3.0.2",
     "dwnload/wp-settings-api": "^4.4",
     "php-di/php-di": "^7.0.7",
-    "psr/container": "^2.0",
     "thefrosty/wp-utilities": "^4.5.2"
   },
   "require-dev": {
