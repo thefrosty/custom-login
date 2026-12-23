@@ -489,21 +489,6 @@ return [
             ],
             [
                 SettingField::NAME => OptionKey::BREAK_S,
-                SettingField::LABEL => sprintf('<h4>%s</h4>', __('Tracking Settings', 'custom-login')),
-                SettingField::DESC => '',
-                SettingField::TYPE => FieldTypes::FIELD_TYPE_HTML,
-            ],
-            [
-                SettingField::NAME => OptionKey::TRACKING,
-                SettingField::LABEL => __('Usage tracking', 'custom-login'),
-                SettingField::DESC => __(
-                    'Allow Frosty Media to collect usage data (site URL, admin email, WordPress version, theme, and plugin list) once a week to help us make the plugin better. Opt-in and receive a 20% discount code for all Custom Login extensions. Get your coupon code <a href="https://frosty.media/?p=21442">here</a>.',
-                    'custom-login'
-                ),
-                SettingField::TYPE => FieldTypes::FIELD_TYPE_CHECKBOX,
-            ],
-            [
-                SettingField::NAME => OptionKey::BREAK_S,
                 SettingField::LABEL => sprintf('<h4>%s</h4>', __('Notices', 'custom-login')),
                 SettingField::DESC => '',
                 SettingField::TYPE => FieldTypes::FIELD_TYPE_HTML,
