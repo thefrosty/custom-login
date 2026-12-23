@@ -1,6 +1,7 @@
 /.git export-ignore
 /.github export-ignore
 /.idea export-ignore
+/.php74 export-ignore
 /.rector export-ignore
 /.wordpress-org export-ignore
 /bin export-ignore
@@ -11,7 +12,6 @@
 /wordpress export-ignore
 .gitattributes export-ignore
 .gitignore export-ignore
-composer-php74.json export-ignore
 composer.json export-ignore
 composer.lock export-ignore
 package.json export-ignore

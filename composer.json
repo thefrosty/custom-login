@@ -81,7 +81,7 @@
       "plugin-build/",
       "tests",
       "!vendor/",
-      "composer-php74.json",
+      ".php74",
       "composer.json",
       "composer.lock",
       "package.json",
