@@ -15,7 +15,7 @@
 **Requires at least:** 6.7  
 **Tested up to:** 7.2.0  
 **Requires PHP**: 8.4  
-**Stable tag:** 6.2.2  
+**Stable tag:** 6.3.0  
 **License:** GPLv2 or later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -168,6 +168,11 @@ Custom Login showcase on the [Flickr group](https://flickr.com/groups/custom-log
 ](https://ps.w.org/custom-login/assets/screenshot-4.png)
 
 ## Changelog
+
+### Version 6.3.0 (2026/12/23)
+
+* Removed usage tracking: its setting, its notice and the 20% coupon it offered. No check-in was ever sent, so the coupon couldn't be claimed.
+* **Full Changelog**: https://github.com/thefrosty/custom-login/compare/6.2.2...6.3.0
 
 ### Version 6.2.2 (2026/12/23)
 
