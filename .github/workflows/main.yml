@@ -99,7 +99,7 @@ jobs:
 
       - name: Check code coverage
         if: ${{ matrix.coverage }}
-        run: php tests/clover-results.php tests/clover.xml 90
+        run: ./vendor/bin/clover-results.php tests/clover.xml 90
 
       - name: Upload coverage to Codecov
         if: ${{ github.event_name == 'pull_request' }}
