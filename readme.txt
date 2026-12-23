@@ -5,7 +5,7 @@ Tags: admin, branding, customization, custom login, logo
 Requires at least: 6.7
 Tested up to: 7.2.0
 Requires PHP: 7.4
-Stable tag: 6.2.1
+Stable tag: 6.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,12 @@ Custom Login showcase on the [Flickr group](https://flickr.com/groups/custom-log
 4. Custom Login Extensions Installer (an active license key is required).
 
 == Changelog ==
+
+= Version 6.2.2 (2026/12/23) =
+
+* Cron events are scheduled in UTC. Before, the first run was off by the site's UTC offset, so up to 14 hours late.
+* Development: `psr/container` is no longer required directly, WP Utilities brings it. The coverage check comes from WP Utilities Dev.
+* **Full Changelog**: https://github.com/thefrosty/custom-login/compare/6.2.1...6.2.2
 
 = Version 6.2.1 (2026/12/21) =
 
