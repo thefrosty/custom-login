@@ -18,7 +18,6 @@ use TheFrosty\WpUtilities\Plugin\AbstractContainerProvider;
 use TheFrosty\WpUtilities\Utils\Viewable;
 use function array_keys;
 use function array_merge;
-use function current_time;
 use function current_user_can;
 use function function_exists;
 use function get_bloginfo;
@@ -112,7 +111,7 @@ class Tracking extends AbstractContainerProvider
     protected function scheduleCheckIn(array $extra_data = [], bool $force = false): void
     {
         if (!wp_next_scheduled(self::HOOK_SEND_CHECKIN, [$extra_data, $force])) {
-            wp_schedule_single_event(current_time('timestamp'), self::HOOK_SEND_CHECKIN, [$extra_data, $force]);
+            wp_schedule_single_event(time(), self::HOOK_SEND_CHECKIN, [$extra_data, $force]);
         }
     }
 

@@ -44,9 +44,14 @@ class CronTest extends TestCase
     {
         wp_clear_scheduled_hook(Cron::HOOK_DAILY);
         wp_clear_scheduled_hook(Cron::HOOK_WEEKLY);
+        update_option('gmt_offset', 10);
         $this->invoke($this->cron, 'scheduleEvents');
+        update_option('gmt_offset', 0);
         $this->assertIsInt(wp_next_scheduled(Cron::HOOK_DAILY));
         $this->assertIsInt(wp_next_scheduled(Cron::HOOK_WEEKLY));
+        // Cron times are UTC, whatever the site's timezone is.
+        $this->assertEqualsWithDelta(time(), wp_next_scheduled(Cron::HOOK_DAILY), 60);
+        $this->assertEqualsWithDelta(time(), wp_next_scheduled(Cron::HOOK_WEEKLY), 60);
         // Already scheduled, so nothing changes.
         $daily = wp_next_scheduled(Cron::HOOK_DAILY);
         $this->invoke($this->cron, 'scheduleEvents');
