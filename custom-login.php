@@ -33,7 +33,6 @@ use TheFrosty\CustomLogin\Settings\Settings;
 use TheFrosty\CustomLogin\WpAdmin\Dashboard;
 use TheFrosty\CustomLogin\WpAdmin\Extensions;
 use TheFrosty\CustomLogin\WpAdmin\SettingsUpgrades;
-use TheFrosty\CustomLogin\WpAdmin\Tracking;
 use TheFrosty\CustomLogin\WpLogin\Login;
 use TheFrosty\WpUtilities\Plugin\PluginFactory;
 use TheFrosty\WpUtilities\Utils\Composer;
@@ -97,8 +96,7 @@ $plugin
     ->addOnHook(ImportExport::class, 'init', 10, true, [$container])
     ->addOnHook(Login::class, 'init', 2, null, [$container])
     ->addOnHook(Settings::class, 'init', 10, true, [$container])
-    ->addOnHook(SettingsUpgrades::class, 'init', 10, null, [$container])
-    ->addOnHook(Tracking::class, 'admin_init', 10, true, [$container]);
+    ->addOnHook(SettingsUpgrades::class, 'init', 10, null, [$container]);
 
 if ($updatesFromGitHub) {
     $plugin->add(new GitHubUpdateChecker(

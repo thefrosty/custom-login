@@ -55,6 +55,5 @@ interface OptionKey
     public const string REMOVE_LOGIN_CSS = 'remove_login_css';
     public const string SETTINGS_EXPORT = 'export';
     public const string SETTINGS_IMPORT = 'import';
-    public const string TRACKING = 'tracking';
     public const string WP_SHAKE_JS = 'wp_shake_js';
 }
