@@ -1,7 +1,7 @@
 name: GitHub Release Zip
 
-# Builds the GitHub release zip (custom-login.zip, PHP 8.4) the way deploy.yml does, installs it on WordPress, and
-# checks it updates from GitHub releases instead of WordPress.org: excluded from the WordPress.org update check,
+# Builds the GitHub release zip (custom-login.zip, PHP 8.4) with the same action as deploy.yml, installs it on WordPress,
+# and checks it updates from GitHub releases instead of WordPress.org: excluded from the WordPress.org update check,
 # auto-updates follow the site setting, and wp-utilities' GitHubUpdateChecker watches thefrosty/custom-login for the
 # custom-login.zip release asset (not custom-login-php74.zip).
 on:
@@ -68,16 +68,15 @@ jobs:
           fi
           wp --info
 
-      - name: Build the zip (like deploy.yml)
-        working-directory: repo
-        run: |
-          composer install --no-interaction --no-progress
-          composer update --no-dev --no-interaction --no-progress --optimize-autoloader
-          mkdir plugin-build
-          composer archive --format=zip --file="plugin-build/custom-login"
-          test -f plugin-build/custom-login.zip
+      - name: Build the zip
+        id: zip
+        uses: ./repo/.github/actions/build-zip
+        with:
+          working-directory: repo
 
       - name: Install WordPress and the zip
+        env:
+          ZIP: ${{ steps.zip.outputs.file }}
         run: |
           mkdir -p "$WP_DIR" && cd "$WP_DIR"
           wp core download
@@ -89,7 +88,9 @@ jobs:
           wp core install --url=http://127.0.0.1 --title="GitHub zip CI" \
             --admin_user="$WP_ADMIN_USER" --admin_password="$WP_ADMIN_PASSWORD" \
             --admin_email=ci@example.com --skip-email
-          unzip -q "$GITHUB_WORKSPACE/repo/plugin-build/custom-login.zip" -d "$PLUGIN_DIR"
+          wp plugin install "$ZIP"
+          test -f "$PLUGIN_DIR/custom-login.php" || { echo "::error::The zip must install in custom-login/"; exit 1; }
+          test -f "$PLUGIN_DIR/node_modules/animate.css/animate.css" || { echo "::error::The zip must bundle animate.css"; exit 1; }
           test -f "$PLUGIN_DIR/vendor/autoload.php" || { echo "::error::The zip must bundle vendor/"; exit 1; }
           test ! -e "$PLUGIN_DIR/.git" || { echo "::error::The zip must not contain .git"; exit 1; }
           wp plugin activate custom-login

@@ -16,7 +16,10 @@ updates:
       patterns: ["*"]
 
 - package-ecosystem: "github-actions"
-  directory: "/"
+  # "/" covers .github/workflows, but not the local actions.
+  directories:
+    - "/"
+    - "/.github/actions/*"
   schedule:
     interval: "weekly"
 
