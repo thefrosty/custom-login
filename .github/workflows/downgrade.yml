@@ -38,10 +38,19 @@ jobs:
           name: custom-login-php74
           path: plugin-build/
 
+      # The build's zip has no folder, for the WordPress.org deploy below. WordPress would install it in a folder with a
+      # random name.
+      - name: Put the files in a custom-login folder
+        run: |
+          mkdir release
+          unzip -q plugin-build/custom-login-php74.zip -d release/custom-login
+          test -f release/custom-login/custom-login.php
+          cd release && zip -q -X -r custom-login-php74.zip custom-login
+
       - name: Upload release asset
         uses: softprops/action-gh-release@v3
         with:
-          files: plugin-build/custom-login-php74.zip
+          files: release/custom-login-php74.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

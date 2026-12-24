@@ -72,41 +72,5 @@
       "@phpunit",
       "@eslint"
     ]
-  },
-  "archive": {
-    "exclude": [
-      ".wordpress-org",
-      "!node_modules/",
-      "plugin-build/",
-      "tests",
-      "!vendor/",
-      ".php74",
-      "composer.json",
-      "composer.lock",
-      "package.json",
-      "package-lock.json",
-      "phpcs-ruleset.xml",
-      "phpstan.neon.dist",
-      "phpunit.xml",
-      "README.md",
-      ".rector",
-      "rector.php",
-      ".github",
-      ".gitignore",
-      "AGENTS.md",
-      "CHANGE*.md",
-      "CLAUDE.md",
-      "CONTRIBUTING.md",
-      "SECURITY.md",
-      "change-log.md",
-      "support.md",
-      "/node_modules/.package-lock.json",
-      "/node_modules/animate.css/animate.compat.css",
-      "/node_modules/animate.css/animate.min.css",
-      "/node_modules/animate.css/source",
-      "/vendor/oscarotero/env/tests",
-      "/vendor/respect/validation/data",
-      "/vendor/symfony/http-foundation/Test"
-    ]
   }
 }

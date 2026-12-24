@@ -1,0 +1,43 @@
+name: Build the GitHub release zip
+description: 'Builds custom-login.zip (PHP 8.4), and attaches it to the release when it runs for one'
+
+# deploy.yml publishes this zip and github-release.yml tests it, so CI tests exactly what gets released.
+inputs:
+  working-directory:
+    default: '.'
+    description: 'The plugin''s root directory'
+    required: false
+
+outputs:
+  file:
+    description: 'Path of the zip file'
+    value: ${{ steps.zip.outputs.file }}
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node
+      uses: actions/setup-node@v7
+      with:
+        node-version: 24
+
+    - name: Install animate.css
+      working-directory: ${{ inputs.working-directory }}
+      run: npm install --omit=dev
+      shell: bash
+
+    - name: Build the zip
+      id: zip
+      uses: thefrosty/wp-utilities-dev/actions/publish-plugin@main
+      with:
+        slug: custom-login
+        include: |
+          node_modules/animate.css/LICENSE
+          node_modules/animate.css/animate.css
+        exclude: |
+          README.md
+          SECURITY.md
+          vendor/oscarotero/env/tests
+          vendor/respect/validation/data
+          vendor/symfony/http-foundation/Test
+        working-directory: ${{ inputs.working-directory }}

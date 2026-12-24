@@ -1,60 +1,23 @@
-name: "Upload artifact(s)"
+name: Publish
 
+# Builds the GitHub release zip (custom-login.zip, PHP 8.4) and attaches it to the release. Run it by hand to get the zip
+# as a workflow artifact, without a release.
 # WordPress.org gets the PHP 7.4 build: see downgrade.yml.
-
 on:
   release:
     types: [ published ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
-  tag:
-    name: New tag
+  publish:
+    name: Build the zip and attach it to the release
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: 8.4
-          coverage: none
-          tools: composer:v2
-        env:
-          COMPOSER_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Run composer install
-        run: |
-          composer install --no-interaction
-
-      - name: Run composer update with --no-dev
-        run: |
-          composer update --no-dev --no-interaction --optimize-autoloader
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-
-      - name: Run npm install
-        run: |
-          npm install --omit=dev
-
-      - name: Create Artifact
-        run: |
-          mkdir plugin-build
-          composer archive --format=zip --file="plugin-build/custom-login"
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: custom-login
-          path: plugin-build/custom-login.zip
-
-      - name: Upload release asset
-        uses: softprops/action-gh-release@v3
-        if: startsWith(github.ref, 'refs/tags/')
-        with:
-          files: plugin-build/custom-login.zip
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and publish the zip
+        uses: ./.github/actions/build-zip
