@@ -125,11 +125,19 @@ jobs:
           echo "No files in the build are ignored by SVN."
 
       - name: Give Subversion time to commit
-        # Its default is 600 seconds. WordPress.org can take longer than that to answer a commit with about 2,000
-        # files, and then the deploy fails with "E175012: Connection timed out" (6.1.0, 6.2.0 and 6.2.1).
+        # Its default is 600 seconds. The commits below are small, so this is only for when WordPress.org is slow.
         run: |
           mkdir -p ~/.subversion
-          printf '[global]\nhttp-timeout = 3600\n' > ~/.subversion/servers
+          printf '[global]\nhttp-timeout = 900\n' > ~/.subversion/servers
+
+      - name: Update trunk in small commits
+        # WordPress.org takes over an hour to process one commit with 2,000 changes, and the deploy timed out (6.1.0,
+        # 6.2.0, 6.2.1 and 6.3.0). This leaves only readme.txt, custom-login.php and the tag for the deploy action.
+        run: bin/sync-wporg-trunk.sh
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.wporg-dry-run }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
 
       - name: WordPress Plugin Deploy
         uses: 10up/action-wordpress-plugin-deploy@stable
